@@ -258,7 +258,7 @@ main{max-width:1280px;margin:0 auto;padding:0 20px 70px;position:relative;z-inde
 @media (prefers-reduced-motion: reduce){
   .pipe .ln.flow::after{animation:none;background:linear-gradient(90deg,var(--green-dim),var(--green))}
 }
-.sealed-note{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;flex:none}
+.sealed-note{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;flex:1 1 auto;min-width:0;white-space:normal;line-height:1.4;overflow-wrap:break-word}
 .sealed-note.skip{color:#ffb27a;border:1px dashed rgba(255,154,61,.5);border-radius:7px;padding:5px 9px}
 .sealed-note.done{color:var(--gold)}
 @media(max-width:760px){.pipe .st{width:42px}.pipe .ln{width:12px}}
@@ -4860,6 +4860,7 @@ window.applyNextWindow=applyNextWindow;
 .nc-f{display:flex;flex-direction:column;gap:1px;flex:none}
 .nc-f label{font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.16em;color:var(--faint)}
 .nc-f b{font-family:var(--mono);font-size:12.5px;font-weight:700;color:var(--bone);white-space:nowrap}
+.nc-f b.status-v{white-space:normal;line-height:1.3;overflow-wrap:break-word}
 .nc-f b.teal{color:var(--teal)}
 .nc-f b.gold{color:var(--gold)}
 .nc-f b.green{color:var(--green)}
@@ -5003,7 +5004,7 @@ window.applyNextWindow=applyNextWindow;
        carries it -- a decided game stops reading WATCHING THE PRICE
        immediately, and an undecided camp names the price it watches. */
     var dNote=(typeof decisionNote==='function')?decisionNote(pk):'';
-    f+=field('STATUS',e82(dNote||lbl));
+    f+=field('STATUS',e82(dNote||lbl),'status-v');
     /* r86: banner progress line — pipeHTML(pk.stage) on the SAME
        pick object the first queue card renders, so banner and
        queue progress lines are identical for the featured game. */
