@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark" />
 <meta name="dd-build" content="r82-20261122" />
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-<script>window.__BUILD="r82-20261122";(function(){function chk(){try{fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json();}).then(function(v){var k="dd_build_seen";if(v&&v.build&&v.build!==window.__BUILD&&sessionStorage.getItem(k)!==v.build){sessionStorage.setItem(k,v.build);location.reload();}}).catch(function(){});}catch(e){}}chk();setInterval(chk,300000);})();</script>
+<script>window.__BUILD="r105-20261128";(function(){function chk(){try{fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json();}).then(function(v){var k="dd_build_seen";if(v&&v.build&&v.build!==window.__BUILD&&sessionStorage.getItem(k)!==v.build){sessionStorage.setItem(k,v.build);location.reload();}}).catch(function(){});}catch(e){}}chk();setInterval(chk,300000);})();</script>
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="theme-color" content="#0a0a0c" />
 <meta name="mobile-web-app-capable" content="yes" />
@@ -1271,7 +1271,6 @@ b.addEventListener('pointerdown',skip);window.addEventListener('keydown',skip);}
 <section class="deck-panel" id="deck-history" hidden>
 <div class="band-ticker" aria-hidden="true"><div class="band-track"><span>ALPHA GOAL</span><span class="bd">◆</span><span>NEURAL CORE</span><span class="bd">◆</span><span>PHONE EXEC</span><span class="bd">◆</span><span>LIVE GATE</span><span class="bd">◆</span><span>SETTLEMENT</span><span class="bd">◆</span><span>NO EMOTION</span><span class="bd">◆</span><span>NO CHASING</span><span class="bd">◆</span><span>MACHINE DISCIPLINE</span><span class="bd">◆</span><span>ALPHA GOAL</span><span class="bd">◆</span><span>NEURAL CORE</span><span class="bd">◆</span><span>PHONE EXEC</span><span class="bd">◆</span><span>LIVE GATE</span><span class="bd">◆</span><span>SETTLEMENT</span><span class="bd">◆</span><span>NO EMOTION</span><span class="bd">◆</span><span>NO CHASING</span><span class="bd">◆</span><span>MACHINE DISCIPLINE</span><span class="bd">◆</span></div></div>
 <figure class="pic-band"><img src="banner_vault.jpg" alt="Open gold vault door with a mountain of gold coins, gold bars and cash under a glowing green candlestick chart" loading="lazy"/><video class="band-vid" autoplay muted loop playsinline preload="auto" poster="banner_vault.jpg" src="banner_vault.mp4" data-src="banner_vault.mp4" aria-hidden="true"></video><figcaption>THE VAULT &middot; EVERY BET ON RECORD</figcaption></figure>
-<figure class="pic-band"><img src="banner_brain.jpg" alt="Glowing digital brain of neural circuitry and trading signals" loading="lazy"/><i class="fxo fx-core" aria-hidden="true"></i><figcaption>NEURAL LEDGER &middot; NOTHING IS FORGOTTEN</figcaption></figure>
 <div class="sec-title" style="margin-top:4px"><h2>TRACK <em>RECORD</em></h2><span class="sub">EVERY SETTLED GAME IN ONE LIST &mdash; WINS, LOSSES, NOTHING HIDDEN, NOTHING TWICE</span></div>
   <div class="record-strip" id="recordStrip"></div>
   <div class="bet-controls">
@@ -1311,6 +1310,7 @@ b.addEventListener('pointerdown',skip);window.addEventListener('keydown',skip);}
       <div class="strat-cards" id="stratCards"></div>
     </div>
   </section>
+<figure class="pic-band"><img src="banner_brain.jpg" alt="Glowing digital brain of neural circuitry and trading signals" loading="lazy"/><i class="fxo fx-core" aria-hidden="true"></i><figcaption>NEURAL LEDGER &middot; NOTHING IS FORGOTTEN</figcaption></figure>
   <div class="grid2">
     <section class="panel">
       <div class="panel-head"><h2>STRATEGY <em>LEADERBOARD</em></h2><span class="sub">BY RETURN ON ALLOCATED BANKROLL</span></div>
@@ -1346,7 +1346,7 @@ b.addEventListener('pointerdown',skip);window.addEventListener('keydown',skip);}
     <div class="sys-strip" id="sysStrip"></div>
     <p class="sealed-sub" id="sysIncident" style="margin-top:10px"></p>
   </section>
-<div class="rail-row rail-left"><figure class="rail"><img src="banner_phoenix.jpg" alt="Phoenix with circuit-board feathers and emerald-gold flames rising on a black background" loading="lazy"/><video class="band-vid" autoplay muted loop playsinline preload="auto" poster="banner_phoenix.jpg" src="banner_phoenix.mp4" data-src="banner_phoenix.mp4" aria-hidden="true"></video><figcaption>PHOENIX WATCH &middot; SELF-HEALING CORE</figcaption></figure><div class="rail-main"><div class="panel tele glass">
+<div class="rail-row rail-left"><figure class="rail" style="background-image:url(banner_phoenix.jpg);background-size:cover;background-position:center 30%"><img src="banner_phoenix.jpg" alt="Phoenix with circuit-board feathers and emerald-gold flames rising on a black background" loading="eager"/><video class="band-vid" autoplay muted loop playsinline preload="auto" poster="banner_phoenix.jpg" src="banner_phoenix.mp4" data-src="banner_phoenix.mp4" aria-hidden="true"></video><figcaption>PHOENIX WATCH &middot; SELF-HEALING CORE</figcaption></figure><div class="rail-main"><div class="panel tele glass">
       <div class="panel-head"><h2>SYSTEM <em>TELEMETRY</em></h2><span class="sub">HETZNER · 8GB NODE</span></div>
       <div class="tele-grid">
         <div><div class="tk">Agent uptime</div><div class="tv" id="teleUptime">—</div></div>
@@ -4278,6 +4278,21 @@ setInterval(function(){
 })();
 </script>
 
+<style id="r105-style">
+/* r105 — the page can never slide sideways again (user, 2026-11-28:
+   content ran past the phone's right edge and the whole page panned
+   horizontally). Root: the banner STATUS field carries the long
+   decision note; its flex chain (.next-card > .nc-fields > .nc-f,
+   flex:none, no min-width) could not shrink, so the card forced the
+   page wide. Fix the chain so the note wraps inside its box, then
+   clip the page itself as a guardrail. overflow:clip (not hidden)
+   keeps the sticky deck-nav working. */
+html,body{overflow-x:hidden}
+@supports (overflow:clip){html,body{overflow-x:clip}}
+.next-card .nc-fields{min-width:0;max-width:100%}
+.next-card .nc-f{flex:0 1 auto;min-width:0}
+.next-card .nc-f b.status-v{overflow-wrap:anywhere;word-break:break-word}
+</style>
 <style id="r71-style">
 /* r7.1 — tab bar: every tab visible at once, never sideways-hidden */
 nav#deckNav.deck-nav{flex-wrap:wrap!important;overflow:visible!important;justify-content:center}
