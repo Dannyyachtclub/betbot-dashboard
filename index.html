@@ -4940,6 +4940,27 @@ window.applyNextWindow=applyNextWindow;
   function fmtCount(ms){ ms=Math.max(0,ms); var s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor((s%3600)/60); return h>0? h+':'+p2(m)+':'+p2(s%60) : m+':'+p2(s%60); }
   function fmtElapsed(ms){ var m=Math.max(0,Math.floor(ms/60000)); return m<60? m+'m' : Math.floor(m/60)+'h '+p2(m%60)+'m'; }
   function field(l,v,c){ return '<span class="nc-f"><label>'+l+'</label><b'+(c?' class="'+c+'"':'')+'>'+v+'</b></span>'; }
+  /* r106 (user, 2026-11-29): the banner card carried a bare kickoff
+     clock with no date, so a tomorrow-morning game read as a stale
+     time at night. The DAY field names the pick's own calendar day
+     (from the exporter's kickoff_date) plus TODAY / TOMORROW /
+     YESTERDAY against the viewer's Regina date. */
+  function dayLabel(pk){
+    var kd=String(pk&&pk.kickoff_date||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if(!kd) return '';
+    var MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+    var DOW=['SUN','MON','TUE','WED','THU','FRI','SAT'];
+    var base=DOW[new Date(Date.UTC(+kd[1],+kd[2]-1,+kd[3])).getUTCDay()]+' '+MON[+kd[2]-1]+' '+(+kd[3]);
+    try{
+      var parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/Regina',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+      var m={}; parts.forEach(function(x){ m[x.type]=x.value; });
+      var diff=Math.round((Date.UTC(+kd[1],+kd[2]-1,+kd[3])-Date.UTC(+m.year,+m.month-1,+m.day))/86400000);
+      if(diff===0) return 'TODAY \u00b7 '+base;
+      if(diff===1) return 'TOMORROW \u00b7 '+base;
+      if(diff===-1) return 'YESTERDAY \u00b7 '+base;
+    }catch(e){}
+    return base;
+  }
   /* r100 (P4): the exporter stamps live_stale + live_age_s on a
      queue pick or open bet whose published live read is older than
      300s (dashboard_export._mark_live_stale). The page must stop
@@ -5012,6 +5033,7 @@ window.applyNextWindow=applyNextWindow;
     var f='';
     if(pk.market) f+=field('MARKET',e82(pk.market),'teal');
     if(pk.kickoff) f+=field('KICKOFF',e82(String(pk.kickoff).trim()),'gold');
+    var dl=dayLabel(pk); if(dl) f+=field('DAY',dl);
     if(pk.window_open) f+=field('WINDOW',e82(String(pk.window_open).trim()));
     else if(pick.open!==null) f+=field('WINDOW',fmtClockMs(pick.open));
     if(pick.ko!==null&&now>=pick.ko&&pick.close!==null&&now<pick.close){
