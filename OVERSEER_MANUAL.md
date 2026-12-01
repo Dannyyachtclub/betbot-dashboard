@@ -242,6 +242,19 @@ _As of Nov 30, 2026, ~7:10 PM Calgary (Dec 1, 2026, ~1:10 AM UTC):_
   posted to #status. To revert: restore the backup rules.yaml + clear anchors the same
   way, at rest, services stopped together. Dec 1 slate intake PROVEN the same evening:
   posted 8:20 PM Calgary, 15 games queued, site counts matched the ledger exactly.
+- **CAPTURE QUALITY GATE LANDED** Dec 1, 2026 (~11:03 PM Calgary, user ruling: "we should
+  not be capturing blurry screens"). Baseline: ~26% of persisted diag captures carried
+  zero readable information (10% empty husks, 15% blank frames). New `betbot/capture_gate.py`
+  now gates every visual read at the three choke points (`phone.py`/`phone_adb.py` dump,
+  `vision_nav` shots, `vision.py`): settle proof (frames must stop changing) + sharpness
+  floor (PNG lap_var >= 100; tree Jaccard >= 0.98 digit-masked), max 3 recaptures, then
+  UNKNOWN — never a guessed read. Rejects log to `/root/betbot/capture_quality.jsonl`
+  (daily overseer reports the rate). Bench: blanks 60/60 -> 0/60, synthetic blur 40/40 ->
+  0/40, sharp frames 0% false rejects, tree smart mode zero added latency. Build tree +
+  pre-land backups: `scratch/capture_quality_build/`; report in the goal's hidden_files.
+  Known residuals: mild smear can pass the 100 floor (retune to ~150 only on reject-log
+  evidence); placement-preflight gate budgets not yet wired explicitly (smart mode is the
+  safe default); phone animation scales are not reachable via any current channel.
 
 ## 11. Autonomy roadmap — running without Muse (the end goal)
 
