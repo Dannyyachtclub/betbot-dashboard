@@ -78,6 +78,14 @@ reports, the site, scheduling — runs on **Calgary time, 12-hour clock**.
 
 ## 4. Idle rehearsal (brink) — "if it's not betting, it should be rehearsing"
 
+**The doctrine (user, Nov 30, 2026): rehearse as much as possible, right up until close
+to a game.** The bot camps early so it never misses a bet; rehearsals are the
+defect-discovery surface — anything found wrong gets fixed *before* a real bet slip —
+and between games, the gaps are practice-and-repair time. The only stand-down is the
+real game's own runway (~15 min before a window, or before the slate post): the phone
+belongs to the real game from there. `di-rehearsal-watch` encodes exactly this (an
+earlier 45-minute runway buffer was too timid and was corrected the same day).
+
 The overseer (not betbot) drives **dry-run rehearsals** on live, non-slate games through
 `/root/betbot/run_brink.sh "<Home v Away>"` (brink_test.py, 420 s budget, orphan closure via
 wrapper). A rehearsal drives the full path — arrive (search/markets), establish the goal
