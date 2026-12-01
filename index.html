@@ -1146,7 +1146,7 @@ b.addEventListener('pointerdown',skip);window.addEventListener('keydown',skip);}
     <canvas id="brainNet" aria-hidden="true"></canvas>
     <div class="brain-cap">A living map of the machine mind — perception, decision and execution nodes trading pulses around the clock.</div>
   </section>
-<section class="panel act-panel wm wm-live"><div class="panel-head"><h2>SYSTEM <em>ACTIVITY</em></h2><span class="sub">LIVE FEED &middot; STRAIGHT FROM THE BOT</span></div><div class="act-list" id="actList"><div class="act-empty">&mdash;</div></div></section><section class="panel act-panel" id="agentActivityPanel"><div class="panel-head"><h2>AGENT <em>ACTIVITY</em></h2><span class="sub">DETAILED LOG &middot; PLAIN ENGLISH &middot; SAME FEED AS DISCORD</span><button type="button" class="aa-toggle" id="aaToggle" aria-expanded="false">SHOW</button></div><div class="act-list" id="agentActivityList" hidden><div class="act-empty">&mdash;</div></div></section>
+<section class="panel act-panel wm wm-live"><div class="panel-head"><h2>SYSTEM <em>ACTIVITY</em></h2><span class="sub">LIVE FEED &middot; STRAIGHT FROM THE BOT</span></div><div class="act-fresh" id="actFresh" style="font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--dim);padding:2px 0 8px"></div><div class="act-list" id="actList"><div class="act-empty">&mdash;</div></div></section><section class="panel act-panel" id="agentActivityPanel"><div class="panel-head"><h2>AGENT <em>ACTIVITY</em></h2><span class="sub">DETAILED LOG &middot; PLAIN ENGLISH &middot; SAME FEED AS DISCORD</span><button type="button" class="aa-toggle" id="aaToggle" aria-expanded="false">SHOW</button></div><div class="act-list" id="agentActivityList" hidden><div class="act-empty">&mdash;</div></div></section>
 </section>
 <section class="deck-panel" id="deck-pipeline" hidden>
 <div class="band-ticker" aria-hidden="true"><div class="band-track"><span>ALPHA GOAL</span><span class="bd">◆</span><span>NEURAL CORE</span><span class="bd">◆</span><span>PHONE EXEC</span><span class="bd">◆</span><span>LIVE GATE</span><span class="bd">◆</span><span>SETTLEMENT</span><span class="bd">◆</span><span>NO EMOTION</span><span class="bd">◆</span><span>NO CHASING</span><span class="bd">◆</span><span>MACHINE DISCIPLINE</span><span class="bd">◆</span><span>ALPHA GOAL</span><span class="bd">◆</span><span>NEURAL CORE</span><span class="bd">◆</span><span>PHONE EXEC</span><span class="bd">◆</span><span>LIVE GATE</span><span class="bd">◆</span><span>SETTLEMENT</span><span class="bd">◆</span><span>NO EMOTION</span><span class="bd">◆</span><span>NO CHASING</span><span class="bd">◆</span><span>MACHINE DISCIPLINE</span><span class="bd">◆</span></div></div>
@@ -3677,8 +3677,12 @@ function renderQueueUpgrade(p){
       var linkTxt = ss.phone_link==='ok' ? 'OK' : (ss.phone_link==='down' ? 'DOWN' : '\u2014');
       var linkCls = ss.phone_link==='ok' ? 'ok' : (ss.phone_link==='down' ? 'bad' : '');
       chips.push('<span class="sys-chip '+linkCls+'">PHONE LINK <b>'+linkTxt+'</b>'+(ss.phone_last_read_age_s!==null&&ss.phone_last_read_age_s!==undefined?' \u00b7 read '+fmtDur(ss.phone_last_read_age_s)+' ago':'')+'</span>');
-      if(p.balance_drift && typeof p.balance_drift.amount==='number' && p.balance_drift.amount!==0)
-        chips.push('<span class="sys-chip">IN THE APP, NOT YET IN THE BOOKS <b>'+(p.balance_drift.amount>0?'+':'-')+'$'+Math.abs(p.balance_drift.amount).toFixed(2)+'</b></span>');
+      if(p.balance_drift && typeof p.balance_drift.amount==='number' && p.balance_drift.amount!==0){
+        if(p.balance_drift.label)
+          chips.push('<span class="sys-chip'+(p.balance_drift.explained_by_open_bets?' ok':'')+'">'+p.balance_drift.label+'</span>');
+        else
+          chips.push('<span class="sys-chip">IN THE APP, NOT YET IN THE BOOKS <b>'+(p.balance_drift.amount>0?'+':'-')+'$'+Math.abs(p.balance_drift.amount).toFixed(2)+'</b></span>');
+      }
       if(ss.ladder_rung!==null&&ss.ladder_rung!==undefined)
         chips.push('<span class="sys-chip">LADDER <b>RUNG '+ss.ladder_rung+'</b>'+((typeof planStakes!=='undefined'&&planStakes(activePlan(),planPot(activePlan()))[ss.ladder_rung-1])?' \u00b7 stake $'+planStakes(activePlan(),planPot(activePlan()))[ss.ladder_rung-1].toFixed(2)+' \u00b7 '+activePlan().label.toUpperCase():'')+'</span>');
       chips.push('<span class="sys-chip ok">SELF-FIXES TODAY <b>'+(ss.heals_today===null||ss.heals_today===undefined?'\u2014':ss.heals_today)+'</b></span>');
@@ -4258,6 +4262,21 @@ setInterval(function(){
     function renderAct(d){
       if(!d||d.demo) return;
       var evs=Array.isArray(d.events)?d.events:[];
+      /* display-fixes: freshness line - newest timestamp across BOTH
+         feeds plus exported_at, so a quiet highlights feed no longer
+         looks like a dead site. Timestamps only; no rows are blended. */
+      var fresh=document.getElementById('actFresh');
+      if(fresh){
+        var newest=0;
+        evs.forEach(function(e){ var ms=Date.parse(e.t||''); if(!isNaN(ms)&&ms>newest) newest=ms; });
+        (Array.isArray(d.agent_activity)?d.agent_activity:[]).forEach(function(e){ var ms=Date.parse(e.t||''); if(!isNaN(ms)&&ms>newest) newest=ms; });
+        var expMs=Date.parse(d.exported_at||'');
+        var fmtT=function(ms){ return new Intl.DateTimeFormat('en-US',{timeZone:'America/Edmonton',hour:'numeric',minute:'2-digit',hour12:true}).format(new Date(ms)); };
+        var parts=[];
+        if(newest) parts.push('Last activity '+fmtT(newest));
+        if(!isNaN(expMs)) parts.push(Date.now()-expMs<90000?'updated just now':'feed updated '+fmtT(expMs));
+        fresh.textContent=parts.join(' \u00b7 ');
+      }
       actList.innerHTML='';
       if(!evs.length){
         var em=document.createElement('div'); em.className='act-empty';
