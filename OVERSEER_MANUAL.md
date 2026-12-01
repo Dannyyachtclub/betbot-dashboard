@@ -229,6 +229,19 @@ _As of Nov 30, 2026, ~7:10 PM Calgary (Dec 1, 2026, ~1:10 AM UTC):_
 - Open items: queue/sealed cards + window countdown prove on the Dec 1 slate (intake check
   ~7:40 PM Calgary); daily overseer's first post-reset run Dec 1 morning; optional
   #reports channel (user's call); a standing research loop only if the user asks.
+- **AGGRESSIVE MODE ON** Nov 30, 2026 (~9:05 PM Calgary, user ruling): staking switched
+  from Conservative Plan A (3 pots) to **Aggressive Plan B (2 pots)**. Method: services
+  stopped together at rest (ladder rung 1, no sequence in flight, no open bets),
+  `rules.yaml` `bankroll_profile: aggressive` (backup `rules.yaml.pre-planb.bak`), pot
+  anchors (pot_start_value / pot_start_bankroll / pot_seq_base) cleared in strategy_state
+  so the engine re-anchored by its own adoption path — active pot **$285.66** at bankroll
+  $571.32, seq base $285.66. Plan B rungs: **$9.52 / $14.65 / $37.19 / $94.41 / $123.10**;
+  a full bust costs the pot and play stops for a re-decision (`record_pot_redecision`).
+  Verified post-switch: health all-ok, balance unchanged, bets 364, Dec 1 slate (15 games)
+  still queued, export shows profile aggressive + pot 285.66, state live; status_log note
+  posted to #status. To revert: restore the backup rules.yaml + clear anchors the same
+  way, at rest, services stopped together. Dec 1 slate intake PROVEN the same evening:
+  posted 8:20 PM Calgary, 15 games queued, site counts matched the ledger exactly.
 
 ## 11. Autonomy roadmap — running without Muse (the end goal)
 
