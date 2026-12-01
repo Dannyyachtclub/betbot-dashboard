@@ -2,10 +2,12 @@
 
 **For the next AI overseer of this system. Read this first, in full, before touching anything.**
 This file lives in the `betbot-dashboard` repo (Dannyyachtclub) so it survives a Muse reset.
-Last updated: Dec 1, 2026, ~9:35 AM Calgary time, by the daily overseer (first post-reset
-di-daily-overseer run): Nov 30 slate review, capture-gate production stats, Dec 1 slate
-preflight state. Prior full audit: Nov 30, 2026 (79 items: 68 live, 10 present-not-exercised,
-1 missing/superseded).
+Last updated: Dec 1, 2026, ~5:05 PM Calgary time, by the main chat: Dec 1 slate final
+tally, four defect cycles, the Smoothness Programme (7 items) landed and proven, the
+score-write fix, the soak false alarm + fixture-liveness protocol, and the resume
+(fix_landed + resumed appended 5:01 PM; dashboard state `live`). Prior update: Dec 1,
+~9:35 AM by the daily overseer. Prior full audit: Nov 30, 2026 (79 items: 68 live,
+10 present-not-exercised, 1 missing/superseded).
 
 > **This manual is alive.** Any overseer who changes a loop, lands a fix, discovers how
 > something works, or changes the system's state MUST update this file in the same session
@@ -145,7 +147,16 @@ Proof it works (Dec 1, 2026): Bucaramanga v Deportivo Cali rehearsed to
 - Price minimum **1.65 under every line**, no upper limit. Stakes from the ladder,
   recalculated from current bankroll after every change.
 - A bet counts as real only with a **placement receipt AND a matching balance movement**.
-  Next bet only after the previous is settled/booked with **two agreeing balance readings**.
+  **Sequencing law (AMENDED by user directive, Dec 1, 2026):** the next bet may proceed
+  once the previous outcome is **proven** — a proven loss, or a proven standing goal for
+  a win (goal-stands confirmation: ≥2 subsequent reads at/above the goal score spanning
+  ≥120s with play resumed). Win *money* still requires balance proof (two agreeing
+  balance readings) before it is counted or spent. Entry and staking rules unchanged.
+- **No bookkeeping stage may ever depend solely on Bet365's posting speed** (standing
+  rule, user, Dec 1, 2026). Settlement proves outcomes from the bot's own score record
+  first, then balance evidence; Bet365's Settled tab is an audit channel only, and a
+  contradicting posting raises a loud audit mismatch — it never silently overwrites a
+  booking.
 - **Skip** a game if a second-half goal is scored before its window opens (judged from a
   halftime score snapshot).
 - **Time/date:** Calgary time, 12-hour clock, everywhere user-facing. If Imran's slips carry
@@ -204,20 +215,19 @@ Proof it works (Dec 1, 2026): Bucaramanga v Deportivo Cali rehearsed to
 
 ## 10. Current state snapshot
 
-_As of Dec 1, 2026, ~9:35 AM Calgary (Dec 1, 2026, ~3:35 PM UTC):_
-- Bankroll **$571.32** (app = ledger), profit **+$74.57**, strategy Second Half Goals:
-  **9W–5L–9V** since Nov 12, 2026; **424 signals received**; bets max id 364; no open bets.
-- Last settled bets: Nov 29, 2026. **Nov 30 slate (9 games): 0 placed, 0 settled, $0 moved** —
-  two defect cycles, both landed the same day: (1) session-guard verify race (North East Utd
-  aborted `session_recovery_failed` 9:20 AM Calgary; fix landed 12:29 PM, resumed same cycle);
-  (2) Lecce placement-recovery refusal (ABORT 12:56 PM; fix landed 6:44 PM, see below).
-  Goztepe/Legnica expired and Besiktas/Netanya windows missed while paused; 3 bonus games
-  skipped on shared windows.
-- **Dec 1 slate: 15 games queued** (posted Nov 30, 8:20 PM Calgary), all pending, first
-  window 12:43 PM Calgary today. Preflight by 9:35 AM: Ironi Tiberias, Hapoel Jerusalem and
-  Maccabi Petah Tikva passed all five checks; **Bruhl v Aarau preflight failed at 9:15 AM**
-  (session/section/tap-plan/dress-rehearsal) but the game is parked and staging retries
-  continue — its window is 1:15 PM, watch item only.
+_As of Dec 1, 2026, ~5:05 PM Calgary (Dec 1, 2026, ~11:05 PM UTC) — BETTING LIVE:_
+- Bankroll **$561.80** (app = ledger), profit **+$65.05**, strategy Second Half Goals:
+  **9W–6L–9V** since Nov 12, 2026; bets max id 365; no open bets; leg 1,
+  consecutive_losses 1; dashboard state `live`.
+- **Dec 1 slate (15 games) FINAL: 1 placed, 3 skipped, 11 expired.** The one placed bet —
+  **bet 365, Ironi Tiberias v Hap. Ramat Gan, $9.52 @ 1.825 (receipt LA9584785841W) —
+  LOST** (official FT 1-0, goal at 31', second half scoreless), booked LOST by the new
+  settler itself at 3:34 PM Calgary (evidence arm, `chain_source=durable_rebuild`).
+  Five windows were lost to defects #2–#4 below; nine games were stood down untouched
+  under the user's smoothness stand-down and expired on the 3:33 PM restart.
+- **Nov 30 slate (9 games): 0 placed, 0 settled, $0 moved** — two defect cycles, both
+  landed the same day: (1) session-guard verify race (fix landed 12:29 PM Calgary);
+  (2) Lecce placement-recovery refusal (fix landed 6:44 PM, see below).
 - **Capture gate production (first ~10.5 h):** 3,531 tree reads, 156 rejected-and-recaptured
   (4.4%), **zero unknown-exhaustions**. Reject buckets: 91 genuine page transitions
   (Jaccard < 0.1), 30 mid-range, 34 in the 0.90–0.98 settle-churn band (the tune-(e) target),
@@ -286,6 +296,74 @@ _As of Dec 1, 2026, ~9:35 AM Calgary (Dec 1, 2026, ~3:35 PM UTC):_
   Known residuals: mild smear can pass the 100 floor (retune to ~150 only on reject-log
   evidence); placement-preflight gate budgets not yet wired explicitly (smart mode is the
   safe default); phone animation scales are not reachable via any current channel.
+
+- **DEC 1 AFTERNOON — FOUR DEFECT CYCLES + THE SMOOTHNESS PROGRAMME (all landed,
+  hash-verified, and proven live; betting resumed 5:01 PM Calgary).**
+  (1) *Retained-slip defect* (found by rehearsals ~12:00 PM): that morning's staging
+  dress rehearsals left 5 pre-match selections on the slip; `_slip_bar_present` only
+  recognised score-prefixed chips, so every clear missed them and selection taps only
+  bumped the collapsed badge (5→6) — the sheet never opened. Fix in vision_tap.py
+  (widened chip leg + Bet-Builder 'Remove all' clear path); corpus bench: base fires
+  0/4,684, patched fires exactly the 23 dirty-window trees, zero false positives.
+  Landed ~12:35 PM (production sha `fc03f80a…`).
+  (2) *Verification starvation / Q102*: bet 365 placed but unbooked — the phone sat on
+  the slip_open surface for the whole confirm window, every balance read showed the
+  corroborating $561.80 and FIX A's surface-discard threw it away; the sequencing gate
+  then starved Hapoel Jerusalem + Maccabi Petah Tikva (`window_starved`). Fix: receipt
+  corroboration arm (flow.py), atomic promote (ledger.py), gate reconciler (runner.py);
+  bench base 4/4 defect, patched 12/12. Landed ~1:50 PM.
+  (3) *Settlement starvation / Q103*: bet 365 finished ~1:20 PM but both settlement
+  judges depended on Bet365 having posted — it hadn't; the gate starved Albacete +
+  Willem II (2,794 deferral events). User ordered a full stand-down at 2:37 PM
+  ("100% smooth before any more bets"). Q103 evidence arm built (bench 19/19) and
+  landed 2:35 PM — but its first live attempt REFUSED: **the 600s balance-agreement
+  chain lived in process memory and the landing restart wiped it at 69s.** Lesson:
+  any time-based proof chain must be rebuildable from durable records.
+  (4) *THE SMOOTHNESS PROGRAMME* (user-approved scope, built in parallel, landed
+  ~3:08–3:20 PM, report `smoothness_programme_report.md` in the goal hidden_files):
+  Item 1 durable-chain rebuild for the evidence arm (books from logged attestations;
+  a different-value attestation still breaks the chain); Item 2 starvation escalation
+  alarm (defect_found → [BROKEN FOUND] in #status; triggers at kickoff+160m or ≥100
+  deferrals/30 min); Item 3 capture/nav (settle-churn oscillation tolerance — defences
+  unchanged; explicit gate budgets 4.0s/3.0s in place_bet_flow; render-wait via bridge
+  wait_idle + content anchors in vision_nav); Item 4 session-check-early (runway
+  session_gate with 300s freshness stamp; entry gate trusts the stamp — the 1:56 AM
+  rehearsal logout shape now heals in the runway with minutes of slack); Item 5 display
+  fixes (plain-language in-play balance note — "Bet in play: the $9.52 stake is out of
+  the Bet365 balance. Books update when it settles." — plus a SYSTEM ACTIVITY freshness
+  line; site commit `7201fa0`); Item 6 pre-slate checklist
+  (`hidden_files/pre_slate_checklist/pre_slate_check.py` — settler/slip/session/capture/
+  queue/services/disk; wired into di-daily-overseer item 2e as the standing resume
+  gate); Item 7 live outcome + fastest settlement (new `live_outcome.py`: the bot
+  proves win/loss from its own score record with goal-stands confirmation, frees the
+  sequencing gate on proof, credits money only on balance proof; channels in order
+  score → balance → Settled-tab audit; FT→booked lag now ~60s vs never on the old
+  path). Production shas after landing: settle_fast `f95bf674…`, live_outcome
+  `b129e7d3…`, runner `f17dcb62…`, flow `82314319…`, ledger `24fdefbc…`,
+  capture_gate `6d1d542e…`, vision_nav `836304d6…`, smart `1afc78d8…`.
+  (5) *Score-write fix* (user-spotted on the voice call: bet 365's history card showed
+  no score): the new booking paths never wrote `bets.final_score`. Fix writes the
+  proven score at booking in both paths + a tracker catch-up pass for any booked row
+  missing one (only when the proven grade agrees with the booked status). Benches
+  9/9 + 13/13, regressions 19/19 + 54/54. Landed 4:32 PM (settle_fast `3ef365d9…`,
+  live_outcome `c6689a13…`); bet 365 backfilled `1-0` from its own live_outcome_final
+  record and the site export verified `final_score "1-0"`.
+  (6) *The soak false alarm + fixture-liveness protocol*: the first post-landing
+  rehearsal soak scored 0/14 and looked like a navigation regression; the diagnosis
+  (`soak_failure_diagnosis_report.md`) proved 13/14 runs were fed FINISHED fixtures at
+  the tail of the European card (two "failures" were the establisher's correct
+  FINISHED verdicts), every landed change was exonerated, and a control run on the
+  landed code passed dry_run_complete. The rehearsal watch now verifies fixture
+  liveness at loop start and before each run, and scores proven-finished fixtures as
+  `fixture_invalid` (excluded, never retried). Re-soak on live fixtures: **3
+  dry_run_complete**, balances agree, bets unchanged — gate passed; fix_landed +
+  resumed appended 5:01 PM; dashboard verified `live`.
+  Residuals for the overseer: (a) the runner's open-bet watch stamped zero
+  `open_bet_read` rows for bet 365 — find out why once; (b) 2 stale Nov 27/28
+  `placed_pending` rows (Macarthur FC, Sportivo Trinidense) — reconcile or write off
+  with evidence; (c) Item 3 Stage A latency savings are log-projected, not live-benched;
+  (d) one re-soak run hit a volatile minor-league market that repriced/vanished
+  mid-relocate — the guards correctly refused an unconfirmed tap (no defect).
 
 ## 11. Autonomy roadmap — running without Muse (the end goal)
 
