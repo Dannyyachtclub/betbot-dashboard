@@ -204,3 +204,36 @@ _As of Nov 30, 2026, ~7:10 PM Calgary (Dec 1, 2026, ~1:10 AM UTC):_
 - Open items: queue/sealed cards + window countdown prove on the Dec 1 slate (intake check
   ~7:40 PM Calgary); daily overseer's first post-reset run Dec 1 morning; optional
   #reports channel (user's call); a standing research loop only if the user asks.
+
+## 11. Autonomy roadmap — running without Muse (the end goal)
+
+The user’s end state: **the system runs entirely on its own** — server + phone — with no
+Muse in the loop. Honest status (Nov 30, 2026):
+
+**Already autonomous (server-side, no Muse needed):** the whole betting core — Discord
+intake, parsing (local model), queueing, camping, placement, settlement, keepalive,
+responder + janitor self-healing, brain_guard, hourly heartbeats, daily summary, dashboard
+export, ledger backups, disk cleanup. Proof: during the Nov 30, 2026 reset the bot kept
+running, finalized its windows, and protected the bankroll with zero Muse involvement.
+
+**Still Muse-dependent (the overseer layer), in the order they get automated away:**
+1. **Rehearsal driving** — currently a Muse cron (`di-rehearsal-watch`) dispatching gated
+   brink loops. NEXT BUILD: a server-side driver (systemd timer + the same gate checks in
+   a local script, fixtures picked from the phone’s live overview) so rehearsals run with
+   no Muse at all. Build it like a fix: scratch tree, bench, land on queue-empty.
+2. **Status-ledger closeout** — `fix_landed`/`resumed` appends are overseer-run today.
+   Automatable: a small server-side closer that appends them when a sanctioned landing's
+   own verification passes.
+3. **Anomaly judgement** — a mis-dated slate is held for a human/AI re-date (§7). A bounded
+   auto-corrector (re-date only when the correct Calgary date is provable from the slip
+   itself) is a safe future build, same protocol.
+4. **Defect building** — the hard one. Pausing is already rule-driven; *writing and
+   benching a fix* is AI work. End state is a local-model builder on the server following
+   §5 mechanically, with Muse (when present) as reviewer — not a tonight build, and never
+   at the cost of the bench gate.
+5. **Strategy improvement / research** — stays overseer work longest; it is judgement, not
+   mechanics. The daily improvement habit is documented here so any future AI picks it up.
+
+**Rule for every autonomy build:** it graduates from Muse cron → server-side only when it
+has run correctly under supervision first, and it always keeps the same safety gates it
+had as an overseer loop. Autonomy never removes a gate; it relocates it.
