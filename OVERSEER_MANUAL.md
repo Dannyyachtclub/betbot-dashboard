@@ -152,7 +152,12 @@ Proof it works (Dec 1, 2026): Bucaramanga v Deportivo Cali rehearsed to
 
 - **GitHub:** account **Dannyyachtclub**. Repos: `betbot-dashboard` (this site + this
   manual), `betbot-dashboard-data` (dashboard.json), `di-quantum-core-backups` (private,
-  ledger backups). Site: dannyyachtclub.github.io/betbot-dashboard.
+  ledger backups). Site: dannyyachtclub.github.io/betbot-dashboard. Push access to
+  betbot-dashboard: deploy key "betbot-dash-push" (write; private key
+  `~/.ssh/betbot_dash_deploy` in the Muse workspace) over ssh.github.com:443 via the
+  CONNECT helper at `workspace/goals/imran-bets/hidden_files/ghconnect.py`; working clone
+  at `~/workspace/betbot-dash-clone`. (index.html is ~3.8 MB — too big for the GitHub API
+  file tools; use the git path.)
 - **Server:** Hetzner project **"Danny & Imrans bet Bot"**, one server
   `ubuntu-8gb-hel1-1` (CPX32, Helsinki). Code at `/root/betbot`. Services: betbot,
   betbot-responder, betbot-dashboard-live, droidline-serve, s22shadow-bridge,
@@ -201,6 +206,14 @@ _As of Nov 30, 2026, ~7:10 PM Calgary (Dec 1, 2026, ~1:10 AM UTC):_
   kept), 4 GB swapfile added (fstab, swappiness 10), /tmp cleared to ~1%.
 - Overseer crons live: di-health-watch (hourly), di-daily-overseer (~8:45 AM Calgary),
   di-rehearsal-watch (hourly, gated). Slate intake check pattern proven.
+- **Site time basis FIXED** Nov 30, 2026 (build r108, commit d9a893c, verified live): the
+  site rendered on America/Regina (a Nov 18, 2026 ruling; Regina has no DST, so it ran
+  1 hour ahead of Calgary all winter). Per the user's Nov 30 ruling — Calgary time,
+  12-hour clock, everywhere — all site formatters + the header clock now pin
+  America/Edmonton, unpinned formatters pinned, the last 24-hour formatter flipped.
+  The server exporter already used America/Edmonton; only the site lagged. (Five stale
+  comments in index.html still say "Regina" about the exporter — documentation only, tidy
+  whenever next editing the file.)
 - Open items: queue/sealed cards + window countdown prove on the Dec 1 slate (intake check
   ~7:40 PM Calgary); daily overseer's first post-reset run Dec 1 morning; optional
   #reports channel (user's call); a standing research loop only if the user asks.
