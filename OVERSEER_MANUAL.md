@@ -2,8 +2,10 @@
 
 **For the next AI overseer of this system. Read this first, in full, before touching anything.**
 This file lives in the `betbot-dashboard` repo (Dannyyachtclub) so it survives a Muse reset.
-Last updated: Nov 30, 2026, ~7:10 PM Calgary time, by the overseer, after a full system audit
-(79 items: 68 live, 10 present-not-exercised, 1 missing/superseded).
+Last updated: Dec 1, 2026, ~9:35 AM Calgary time, by the daily overseer (first post-reset
+di-daily-overseer run): Nov 30 slate review, capture-gate production stats, Dec 1 slate
+preflight state. Prior full audit: Nov 30, 2026 (79 items: 68 live, 10 present-not-exercised,
+1 missing/superseded).
 
 > **This manual is alive.** Any overseer who changes a loop, lands a fix, discovers how
 > something works, or changes the system's state MUST update this file in the same session
@@ -178,9 +180,10 @@ Proof it works (Dec 1, 2026): Bucaramanga v Deportivo Cali rehearsed to
   read key *names* if needed; never copy values out, never print them, never put them in
   this repo.
 - **Discord:** server "Danny & Imran's Bot" — #signals 1565249743246991372,
-  #status 1565250193723756586, #logs 1565252171874697347. Reports fall back to #status
-  (`"reports": ""` in discord_io.py) unless a reports channel is configured in
-  `/root/betbot/discord_channels.json`.
+  #status 1565250193723756586, #logs 1565252171874697347, #reports 1566541708953649322
+  (configured in `/root/betbot/discord_channels.json` — verified Dec 1, 2026; reports no
+  longer fall back to #status). Reading channels with the bot token requires the
+  `DiscordBot (betbot, 2.0)` User-Agent header or Discord returns 403.
 - **Phone:** Samsung S22 running Bet365 (signed in) + the Executor automation app. It must
   stay charged, unlocked, signed in, with Bet365 in the foreground (keepalive holds it there).
 - **If Muse was reset:** reconnect GitHub (Dannyyachtclub), rejoin Tailscale (approve the
@@ -201,10 +204,34 @@ Proof it works (Dec 1, 2026): Bucaramanga v Deportivo Cali rehearsed to
 
 ## 10. Current state snapshot
 
-_As of Nov 30, 2026, ~7:10 PM Calgary (Dec 1, 2026, ~1:10 AM UTC):_
+_As of Dec 1, 2026, ~9:35 AM Calgary (Dec 1, 2026, ~3:35 PM UTC):_
 - Bankroll **$571.32** (app = ledger), profit **+$74.57**, strategy Second Half Goals:
-  **9W–5L–9V** since Nov 12, 2026; 409 signals received; bets max id 364; no open bets.
-- Last settled bets: Nov 29, 2026. Nov 30 slate: no bet placed (defect + pause + reset).
+  **9W–5L–9V** since Nov 12, 2026; **424 signals received**; bets max id 364; no open bets.
+- Last settled bets: Nov 29, 2026. **Nov 30 slate (9 games): 0 placed, 0 settled, $0 moved** —
+  two defect cycles, both landed the same day: (1) session-guard verify race (North East Utd
+  aborted `session_recovery_failed` 9:20 AM Calgary; fix landed 12:29 PM, resumed same cycle);
+  (2) Lecce placement-recovery refusal (ABORT 12:56 PM; fix landed 6:44 PM, see below).
+  Goztepe/Legnica expired and Besiktas/Netanya windows missed while paused; 3 bonus games
+  skipped on shared windows.
+- **Dec 1 slate: 15 games queued** (posted Nov 30, 8:20 PM Calgary), all pending, first
+  window 12:43 PM Calgary today. Preflight by 9:35 AM: Ironi Tiberias, Hapoel Jerusalem and
+  Maccabi Petah Tikva passed all five checks; **Bruhl v Aarau preflight failed at 9:15 AM**
+  (session/section/tap-plan/dress-rehearsal) but the game is parked and staging retries
+  continue — its window is 1:15 PM, watch item only.
+- **Capture gate production (first ~10.5 h):** 3,531 tree reads, 156 rejected-and-recaptured
+  (4.4%), **zero unknown-exhaustions**. Reject buckets: 91 genuine page transitions
+  (Jaccard < 0.1), 30 mid-range, 34 in the 0.90–0.98 settle-churn band (the tune-(e) target),
+  1 ≥ 0.98. No PNG reads in the log yet, so the sharpness-floor retune (100 → ~150) is
+  **deferred — no production sharpness evidence**; keep 100. Accepted-read latency:
+  1 attempt median 790 ms, 2 attempts 1,914 ms, 3 attempts 6,406 ms. Stage-time fattest
+  stage: stake entry (brink median 5,704 ms). Daily capture/stage aggregation is now one
+  command: `hidden_files/daily_metrics.py` in the goal workspace (built Dec 1, 2026).
+- Brink rehearsals since Nov 30: 41 runs — 17 dry_run_complete, 19 failed:arrival,
+  3 failed:establish, 1 session_logged_out abort, 1 placement_budget:stake_entry abort
+  (the settle-churn evidence). Balance never moved, place_taps 0 throughout.
+- Cosmetic note: the #status AGGRESSIVE MODE note renders pot/bankroll as "85.66 / 71.32"
+  (leading digits eaten, likely $-amount formatting in the note text) — ledger truth is
+  $285.66 / $571.32, verified in strategy_state; display only, not a betting defect.
 - **Lecce fix LANDED** Dec 1, 2026: the placement-retry gate no longer refuses a safe
   re-drive when the slip never opened, balance is unchanged, and window remains
   (`placement_retry_redrive`, production smart.py sha256 `97a787ec…`, bench 15/15 both
@@ -226,9 +253,13 @@ _As of Nov 30, 2026, ~7:10 PM Calgary (Dec 1, 2026, ~1:10 AM UTC):_
   basis change still matters: the site now follows Calgary's zone by name, whatever
   Alberta's rules do in future. (Five stale comments in index.html still say "Regina"
   about the exporter — documentation only, tidy whenever next editing the file.)
-- Open items: queue/sealed cards + window countdown prove on the Dec 1 slate (intake check
-  ~7:40 PM Calgary); daily overseer's first post-reset run Dec 1 morning; optional
-  #reports channel (user's call); a standing research loop only if the user asks.
+- Open items: Dec 1 slate live proof today (queue/sealed cards + countdown, windows from
+  12:43 PM Calgary); settle-churn tune (e) and pre-window session probe (f) queued behind
+  the slate (landings need an empty queue); site-pulse feed blend still open (display-layer,
+  quiet morning only — Dec 1 check: `events` and `agent_activity` newest rows agree when
+  parking activity is flowing; the stale gap appears on quiet evenings); standing research
+  loop only if the user asks. #reports channel is now configured (see §8) — the earlier
+  open user decision is closed by reality.
 - **AGGRESSIVE MODE ON** Nov 30, 2026 (~9:05 PM Calgary, user ruling): staking switched
   from Conservative Plan A (3 pots) to **Aggressive Plan B (2 pots)**. Method: services
   stopped together at rest (ladder rung 1, no sequence in flight, no open bets),
