@@ -1789,7 +1789,7 @@ function enableDemoMode(){
 function liveEventTime(t){
   if(!t) return '';
   var s=String(t);
-  if(/\d{1,2}:\d{2}/.test(s)){ var d=new Date(s); if(!isNaN(d)){ try{ return new Intl.DateTimeFormat('en-US',{timeZone:'America/Regina',hour:'numeric',minute:'2-digit',hour12:true}).format(d); }catch(e){} } }
+  if(/\d{1,2}:\d{2}/.test(s)){ var d=new Date(s); if(!isNaN(d)){ try{ return new Intl.DateTimeFormat('en-US',{timeZone:'America/Edmonton',hour:'numeric',minute:'2-digit',hour12:true}).format(d); }catch(e){} } }
   var m=s.match(/(\d{1,2}):(\d{2})/); if(m){ var hh=parseInt(m[1],10), ap=hh>=12?'PM':'AM'; hh=hh%12; if(!hh)hh=12; return hh+':'+m[2]+' '+ap; }
   return s.slice(0,10);
 }
@@ -1835,7 +1835,7 @@ function renderLiveFeed(p){
 }
 
 /* ================= LIVE BET NORMALIZATION ================= */
-/* Site day basis is America/Regina (fixed UTC-6, no DST) — the same basis
+/* Site day basis is America/Edmonton (fixed UTC-6, no DST) — the same basis
    as the header clock. A bet belongs to the Regina calendar day of its
    settlement instant, never the UTC date: a 9:55 PM Regina win is
    yesterday's money, not today's. */
@@ -2085,8 +2085,8 @@ window.renderTicker=renderTicker;
 /* ================= CLOCKS ================= */
 function tickClocks(){
   function f(tz){ try{ return new Intl.DateTimeFormat('en-US',{timeZone:tz,hour:'numeric',minute:'2-digit',second:'2-digit',hour12:true}).format(new Date()); }catch(e){ return '--:--:--'; } }
-  document.getElementById('clkCal').textContent=f('America/Regina'); /* CALGARY label — the site's one time basis is America/Regina (UTC-6 year-round), the user's own clock; user ruling 2026-11-18: every time on the site in this basis */
-  document.getElementById('clkReg').textContent=f('America/Regina');
+  document.getElementById('clkCal').textContent=f('America/Edmonton'); /* CALGARY label — the site's one time basis is America/Edmonton (Calgary, Alberta - MST/MDT), the user's own clock; user ruling 2026-11-30 (supersedes 2026-11-18): every time on the site in this basis, 12-hour clock */
+  document.getElementById('clkReg').textContent=f('America/Edmonton');
   document.getElementById('clkUtc').textContent=f('UTC');
 }
 tickClocks(); setInterval(tickClocks,1000);
@@ -2453,7 +2453,7 @@ function betCardHTML(b){
   var cls=res==='W'?'w':(res==='L'?'l':'v');
   var lbl=res==='W'?'WON':(res==='L'?'LOST':(b.push?'PUSH':'VOID'));
   var scoreTxt=(typeof b.final_score==='string'&&b.final_score)?b.final_score:((typeof b.home_score==='number'&&typeof b.away_score==='number')?(b.home_score+'-'+b.away_score):'');
-  var dateLbl=new Date((b.d||'2026-11-01')+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  var dateLbl=new Date((b.d||'2026-11-01')+'T12:00:00').toLocaleDateString('en-US',{timeZone:'America/Edmonton',month:'short',day:'numeric'});
   var mkt=b.market||'2H Over 0.5 Goals', line=b.line||'Over 0.5';
   var detail='<div class="dgrid">'
     +'<div><div class="dk">League</div><div class="dv">'+esc(b.league||'—')+'</div></div>'
@@ -2563,7 +2563,7 @@ function renderBetHistory(){
   pageRows.forEach(function(r){
     if(betSort==='new'||betSort==='old'){
       if(r.d!==lastDate){ lastDate=r.d;
-        html+='<div class="bet-date">'+new Date(r.d+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'}).toUpperCase()+'</div>'; }
+        html+='<div class="bet-date">'+new Date(r.d+'T12:00:00').toLocaleDateString('en-US',{timeZone:'America/Edmonton',weekday:'short',month:'short',day:'numeric',year:'numeric'}).toUpperCase()+'</div>'; }
     }
     html+= (r.kind==='bet') ? betCardHTML(r.bet) : gameCardHTML(r.game);
   });
@@ -2647,7 +2647,7 @@ function gameCardHTML(g){
   var ocCls = oc==='W'?'w':(oc==='L'?'l':(oc==='V'?'v':'nb'));
   var ocLbl = oc==='W'?'WON':(oc==='L'?'LOST':(oc==='V'?(g.push?'PUSH':'VOID'):'NO BET'));
   var cardCls = g.bet_placed ? (oc==='W'?'w':(oc==='L'?'l':'')) : 'nb';
-  var dateLbl=''; try{ dateLbl=new Date(g.date+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}); }catch(e){ dateLbl=g.date; }
+  var dateLbl=''; try{ dateLbl=new Date(g.date+'T12:00:00').toLocaleDateString('en-US',{timeZone:'America/Edmonton',month:'short',day:'numeric',year:'numeric'}); }catch(e){ dateLbl=g.date; }
   var pills='<span class="gh-pill '+(g.bet_placed?'yes':'no')+'">BET PLACED · <b>'+(g.bet_placed?'YES':'NO')+'</b></span>';
   if(g.bet_placed){
     pills+='<span class="gh-pill">MARKET <b>'+esc(g.market)+'</b></span>'
@@ -2694,7 +2694,7 @@ function renderGameHistory(){
   pageRows.forEach(function(g){
     if(ghSort==='new'||ghSort==='old'){
       if(g.date!==lastDate){ lastDate=g.date;
-        var lbl=g.date; try{ lbl=new Date(g.date+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'}).toUpperCase(); }catch(e){}
+        var lbl=g.date; try{ lbl=new Date(g.date+'T12:00:00').toLocaleDateString('en-US',{timeZone:'America/Edmonton',weekday:'short',month:'short',day:'numeric',year:'numeric'}).toUpperCase(); }catch(e){}
         html+='<div class="gh-date">'+lbl+'</div>'; }
     }
     html+=gameCardHTML(g);
@@ -2804,7 +2804,7 @@ function feedItem(html,time){
   feedList.prepend(div);
   while(feedList.children.length>9) feedList.removeChild(feedList.lastChild);
 }
-function nowTime(){ return new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'America/Regina'}); }
+function nowTime(){ return new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'America/Edmonton'}); }
 /* DEMO feed — populated ONLY when the live fetch has failed entirely
    (enableDemoMode). In live mode the feed is rendered by renderLiveFeed
    from the payload's real events and this starter never runs. */
@@ -2826,7 +2826,7 @@ window.__startDemoFeed=function(){
 var termBody=document.getElementById('termBody');
 function termLine(txt,cls){
   var d=document.createElement('div'); if(cls)d.className=cls;
-  d.innerHTML='<span class="tt">'+new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',second:'2-digit',hour12:true,timeZone:'America/Regina'})+'</span> '+txt;
+  d.innerHTML='<span class="tt">'+new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',second:'2-digit',hour12:true,timeZone:'America/Edmonton'})+'</span> '+txt;
   termBody.appendChild(d);
   while(termBody.children.length>10) termBody.removeChild(termBody.firstChild);
 }
@@ -3417,14 +3417,14 @@ var DECISION_LABEL={skipped:'SKIPPED \u2014 NO BET',placed:'BET PLACED',settled:
 var DECIDED_KIND={skipped:1,placed:1,settled:1,aborted:1,not_offered:1,cannot_read:1,sighting_unresolved:1,verdict_contradicted:1,window_missed:1,window_starved:1,declared_unstaged:1,fired:1};
 function decisionCls(k){ if(k==='skipped'||k==='aborted'||k==='not_offered'||k==='cannot_read'||k==='window_missed'||k==='window_starved') return 'bad'; if(k==='placed'||k==='settled') return 'done'; if(k==='fired') return 'hot'; return 'warm'; }
 function decisionLabel(pk){ var d=pk&&pk.decision; if(!d||!DECIDED_KIND[d.kind]) return null; return DECISION_LABEL[d.kind]||null; }
-function fmtDecidedAt(iso){ if(!iso) return ''; var dt=new Date(iso); if(isNaN(dt)) return ''; try{ return dt.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'America/Regina'}).toUpperCase(); }catch(e){ return ''; } }
+function fmtDecidedAt(iso){ if(!iso) return ''; var dt=new Date(iso); if(isNaN(dt)) return ''; try{ return dt.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'America/Edmonton'}).toUpperCase(); }catch(e){ return ''; } }
 function decisionNote(pk){ var d=pk&&pk.decision; if(!d||!d.decision_text) return ''; var s=d.decision_text; var t=DECIDED_KIND[d.kind]?fmtDecidedAt(d.decided_at):''; if(t) s+=' \u00b7 DECIDED '+t; return s; }
 var SVC_LABEL={betbot:'BETTING BOT',droidline:'PHONE LINK',janitor_watcher:'WATCHER',janitor_ctl:'CLEANUP',responder:'AUTO-RECOVERY'};
 var PHASE_LABEL={place_tap:'stopped at the final tap',stake_entry:'stopped while entering the stake',locate:'stopped while finding the market'};
 function stageCls(st){ if(st==='camping'||st==='placing'||st==='decision'||st==='window_open') return 'hot'; if(st==='arrived'||st==='pre_arrival'||st==='queued'||st==='scheduled') return 'warm'; if(st==='skipped'||st==='aborted'||st==='expired') return 'bad'; if(st==='placed'||st==='settled') return 'done'; return ''; }
-function fmtStartDate(iso){ try{ return new Date(iso+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}).toUpperCase(); }catch(e){ return iso; } }
+function fmtStartDate(iso){ try{ return new Date(iso+'T12:00:00').toLocaleDateString('en-US',{timeZone:'America/Edmonton',month:'short',day:'numeric',year:'numeric'}).toUpperCase(); }catch(e){ return iso; } }
 function fmtDur(s){ if(s===null||s===undefined||isNaN(s)) return '\u2014'; s=Math.max(0,Math.floor(s)); if(s<60) return s+'s'; var m=Math.floor(s/60); if(m<60) return m+'m '+(s%60)+'s'; var h=Math.floor(m/60); return h+'h '+(m%60)+'m'; }
-function fmtClock(iso){ if(!iso) return ''; try{ return new Date(iso).toLocaleTimeString('en-US', {hour:'numeric',minute:'2-digit',hour12:true,timeZone:'America/Regina'}); }catch(e){ return ''; } } /* r77: one basis — America/Regina */
+function fmtClock(iso){ if(!iso) return ''; try{ return new Date(iso).toLocaleTimeString('en-US', {hour:'numeric',minute:'2-digit',hour12:true,timeZone:'America/Edmonton'}); }catch(e){ return ''; } } /* r77: one basis — America/Edmonton */
 var PIPE_STAGES=['signal','scheduled','window','placed','settled'];
 var PIPE_INDEX={queued:0,scheduled:1,pre_arrival:1,window_open:2,arrived:2,camping:2,decision:2,placing:3,placed:3,settled:4};
 var PIPE_LIVE={window_open:1,arrived:1,camping:1,decision:1,placing:1};
@@ -3653,7 +3653,7 @@ function renderQueueUpgrade(p){
             : '<span class="sealed-note skip">NO BET PLACED</span>';
         }
         var dayTag='';
-        if(pk.stage_since){ var dd=new Date(pk.stage_since); if(!isNaN(dd)){ var dpv={}; try{ new Intl.DateTimeFormat('en-US',{timeZone:'America/Regina',weekday:'short',month:'short',day:'numeric'}).formatToParts(dd).forEach(function(x){ dpv[x.type]=x.value; }); }catch(e){} dayTag='<span class="day-tag">'+(((dpv.weekday||'').toUpperCase())||DOW3[dd.getDay()])+' '+(((dpv.month||'').toUpperCase())||MON3[dd.getMonth()])+' '+(dpv.day||dd.getDate())+'</span>'; } }
+        if(pk.stage_since){ var dd=new Date(pk.stage_since); if(!isNaN(dd)){ var dpv={}; try{ new Intl.DateTimeFormat('en-US',{timeZone:'America/Edmonton',weekday:'short',month:'short',day:'numeric'}).formatToParts(dd).forEach(function(x){ dpv[x.type]=x.value; }); }catch(e){} dayTag='<span class="day-tag">'+(((dpv.weekday||'').toUpperCase())||DOW3[dd.getDay()])+' '+(((dpv.month||'').toUpperCase())||MON3[dd.getMonth()])+' '+(dpv.day||dd.getDate())+'</span>'; } }
         return '<div class="sealed-row" data-sid="'+esc(pk.id)+'">'
           +'<span class="sid">'+esc(pk.id)+'</span>'
           +'<div class="redact-wrap"><div class="redact" style="width:'+redactW(pk.id,1)+'px"></div><span class="vs">v</span><div class="redact" style="width:'+redactW(pk.id,2)+'px"></div></div>'
@@ -4266,7 +4266,7 @@ setInterval(function(){
       evs.slice(0,12).forEach(function(e){
         var row=document.createElement('div'); row.className='act-row';
         var t=document.createElement('span'); t.className='act-t';
-        var ts=String(e.t||''); var td=new Date(ts); t.textContent=(ts.length>11&&!isNaN(td))?new Intl.DateTimeFormat('en-US',{timeZone:'America/Regina',hour:'numeric',minute:'2-digit',second:'2-digit',hour12:true}).format(td):ts;
+        var ts=String(e.t||''); var td=new Date(ts); t.textContent=(ts.length>11&&!isNaN(td))?new Intl.DateTimeFormat('en-US',{timeZone:'America/Edmonton',hour:'numeric',minute:'2-digit',second:'2-digit',hour12:true}).format(td):ts;
         var nd=document.createElement('span'); nd.className='act-node'+((e.type&&e.type!=='activity')?' alt':'');
         nd.textContent=e.node||e.strategy||'system';
         var lb=document.createElement('span'); lb.className='act-label';
@@ -4715,7 +4715,7 @@ body[data-furnace="3"] .fire-strip{background:linear-gradient(90deg,#ff8a2a,#e8b
    A game's name is shown only where the exporter published one —
    upcoming games stay sealed and show steps without a name. */
 function esc78(x){ return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
-function fmtClock78(iso){ if(!iso) return ''; try{ return new Date(iso).toLocaleTimeString('en-US', {hour:'numeric',minute:'2-digit',hour12:true,timeZone:'America/Regina'}); }catch(e){ return ''; } } /* r79: forced 12-hour AM/PM — the old viewer-locale [] rendered with no meridiem on the user's phone */
+function fmtClock78(iso){ if(!iso) return ''; try{ return new Date(iso).toLocaleTimeString('en-US', {hour:'numeric',minute:'2-digit',hour12:true,timeZone:'America/Edmonton'}); }catch(e){ return ''; } } /* r79: forced 12-hour AM/PM — the old viewer-locale [] rendered with no meridiem on the user's phone */
 function journeyStepsHTML(j){
   if(!j||!Array.isArray(j.steps)||!j.steps.length) return '';
   return j.steps.map(function(st){
@@ -4740,7 +4740,7 @@ function renderNearMisses78(p){
   var journeys=p.game_journeys||{};
   document.getElementById('nearMissList').innerHTML=list.map(function(nm,i){
     var meta=[];
-    if(nm.kickoff){ var _kd=new Date(nm.kickoff); meta.push('KICKOFF '+esc78(isNaN(_kd)?nm.kickoff:(_kd.toLocaleDateString('en-US',{month:'short',day:'numeric'}).toUpperCase()+' \u00b7 '+_kd.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).toUpperCase()))); }
+    if(nm.kickoff){ var _kd=new Date(nm.kickoff); meta.push('KICKOFF '+esc78(isNaN(_kd)?nm.kickoff:(_kd.toLocaleDateString('en-US',{timeZone:'America/Edmonton',month:'short',day:'numeric'}).toUpperCase()+' \u00b7 '+_kd.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'America/Edmonton'}).toUpperCase()))); }
     if(nm.market) meta.push(esc78(nm.market).toUpperCase());
     if(nm.best_price!==null&&nm.best_price!==undefined) meta.push('BEST PRICE SEEN '+Number(nm.best_price).toFixed(2)+' \u00b7 NEEDED 1.65');
     if(nm.polls) meta.push(nm.polls+' PRICE CHECKS');
@@ -4959,14 +4959,14 @@ window.applyNextWindow=applyNextWindow;
   function e82(s){ return String(s===undefined||s===null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
   function tzOffMs(t,tz){
     try{
-      var parts=new Intl.DateTimeFormat('en-US',{timeZone:tz,hour12:false,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(new Date(t));
+      var parts=new Intl.DateTimeFormat('en-US',{timeZone:tz,hour12:true,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(new Date(t));
       var m={}; parts.forEach(function(x){ m[x.type]=x.value; });
       return Date.UTC(+m.year,+m.month-1,+m.day,(+m.hour)%24,+m.minute,+m.second)-Math.floor(t/1000)*1000;
     }catch(e){ return -6*3600000; }
   }
   function reginaMs(y,mo,d,mins){
     var guess=Date.UTC(y,mo-1,d,Math.floor(mins/60),mins%60,0);
-    return guess-tzOffMs(guess,'America/Regina');
+    return guess-tzOffMs(guess,'America/Edmonton');
   }
   function koMs(p,pk){
     var j=(p&&p.game_journeys||{})[pk.id];
@@ -4976,7 +4976,7 @@ window.applyNextWindow=applyNextWindow;
     if(kd&&k!==null) return reginaMs(+kd[1],+kd[2],+kd[3],k);
     return null;
   }
-  function fmtClockMs(ms){ try{ return new Date(ms).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'America/Regina'}); }catch(e){ return ''; } }
+  function fmtClockMs(ms){ try{ return new Date(ms).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'America/Edmonton'}); }catch(e){ return ''; } }
   function p2(n){ return (n<10?'0':'')+n; }
   function fmtCount(ms){ ms=Math.max(0,ms); var s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor((s%3600)/60); return h>0? h+':'+p2(m)+':'+p2(s%60) : m+':'+p2(s%60); }
   function fmtElapsed(ms){ var m=Math.max(0,Math.floor(ms/60000)); return m<60? m+'m' : Math.floor(m/60)+'h '+p2(m%60)+'m'; }
@@ -4993,7 +4993,7 @@ window.applyNextWindow=applyNextWindow;
     var DOW=['SUN','MON','TUE','WED','THU','FRI','SAT'];
     var base=DOW[new Date(Date.UTC(+kd[1],+kd[2]-1,+kd[3])).getUTCDay()]+' '+MON[+kd[2]-1]+' '+(+kd[3]);
     try{
-      var parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/Regina',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+      var parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/Edmonton',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
       var m={}; parts.forEach(function(x){ m[x.type]=x.value; });
       var diff=Math.round((Date.UTC(+kd[1],+kd[2]-1,+kd[3])-Date.UTC(+m.year,+m.month-1,+m.day))/86400000);
       if(diff===0) return 'TODAY \u00b7 '+base;
