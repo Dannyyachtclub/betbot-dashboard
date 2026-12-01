@@ -207,13 +207,17 @@ _As of Nov 30, 2026, ~7:10 PM Calgary (Dec 1, 2026, ~1:10 AM UTC):_
 - Overseer crons live: di-health-watch (hourly), di-daily-overseer (~8:45 AM Calgary),
   di-rehearsal-watch (hourly, gated). Slate intake check pattern proven.
 - **Site time basis FIXED** Nov 30, 2026 (build r108, commit d9a893c, verified live): the
-  site rendered on America/Regina (a Nov 18, 2026 ruling; Regina has no DST, so it ran
-  1 hour ahead of Calgary all winter). Per the user's Nov 30 ruling — Calgary time,
-  12-hour clock, everywhere — all site formatters + the header clock now pin
-  America/Edmonton, unpinned formatters pinned, the last 24-hour formatter flipped.
-  The server exporter already used America/Edmonton; only the site lagged. (Five stale
-  comments in index.html still say "Regina" about the exporter — documentation only, tidy
-  whenever next editing the file.)
+  site rendered on America/Regina (a Nov 18, 2026 ruling). Per the user's Nov 30 ruling —
+  Calgary time, 12-hour clock, everywhere — all site formatters + the header clock now
+  pin America/Edmonton, unpinned formatters pinned, the last 24-hour formatter flipped.
+  The server exporter already used America/Edmonton; only the site lagged. NOTE (user
+  correction, Nov 30, 2026): Alberta did not move for daylight saving either — Edmonton
+  currently reads CST (UTC-6), the SAME wall time as Regina and as the user's clock
+  (verified: both zones read 7:41 PM at the same instant). So never apply a -1h "MST"
+  conversion when reporting to the user; Calgary time = the user's clock right now. The
+  basis change still matters: the site now follows Calgary's zone by name, whatever
+  Alberta's rules do in future. (Five stale comments in index.html still say "Regina"
+  about the exporter — documentation only, tidy whenever next editing the file.)
 - Open items: queue/sealed cards + window countdown prove on the Dec 1 slate (intake check
   ~7:40 PM Calgary); daily overseer's first post-reset run Dec 1 morning; optional
   #reports channel (user's call); a standing research loop only if the user asks.
