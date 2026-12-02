@@ -5841,7 +5841,15 @@ function bannerScoreHTML(seg, totalText, clockText, windowLive, force){
     // LIVE BET ticket / last settled stamp
     var tk='';
     if((p.open_bets||[]).length){ var b=p.open_bets[0];
-      tk='<div style="border:1px dashed var(--faint);border-radius:10px;padding:10px 14px"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#e5534b;animation:glancePulse 1.2s infinite"></span> <b>LIVE BET</b> · '+esc(b.game)+'<br><span style="font-size:22px;font-weight:800">$'+Number(b.stake).toFixed(2)+' → '+Number(b.odds).toFixed(2)+' → TO RETURN $'+(Number(b.stake)*Number(b.odds)).toFixed(2)+'</span>'+(b.live_score?' · <b>'+esc(b.live_score)+'</b> '+(b.live_clock?esc(b.live_clock):''):'')+'</div>';
+      var scHtml='';
+      if(b.live_score){
+        var stCol=b.standing==='winning'?'#3fb950':(b.standing==='push'?'#d29922':'#e5534b');
+        scHtml='<br><span style="font-size:34px;font-weight:800">'+esc(String(b.live_score).replace('-',' — '))+'</span>'
+          +(b.live_clock?' <span style="font-size:16px;font-weight:700">'+esc(b.live_clock)+'</span>':'')
+          +(b.standing?' <span style="font-size:20px;font-weight:800;color:'+stCol+'">'+esc(b.standing_label||'')+'</span>':'')
+          +(b.standing_final?'<br><span style="font-size:12px;color:var(--faint)">'+esc(b.standing_note||'')+'</span>':'');
+      }
+      tk='<div style="border:1px dashed var(--faint);border-radius:10px;padding:10px 14px"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#e5534b;animation:glancePulse 1.2s infinite"></span> <b>LIVE BET</b> · '+esc(b.game)+'<br><span style="font-size:22px;font-weight:800">$'+Number(b.stake).toFixed(2)+' → '+Number(b.odds).toFixed(2)+' → TO RETURN $'+(Number(b.stake)*Number(b.odds)).toFixed(2)+'</span>'+scHtml+'</div>';
     } else if((p.settled_bets||[]).length){ var s0=p.settled_bets[0];
       var won=s0.status==='won';
       tk='<div style="border:1px solid var(--faint);border-radius:10px;padding:10px 14px">'+esc(s0.game)+' <span style="font-size:20px;font-weight:800;color:'+(won?'var(--green,#3fb950)':(s0.status==='void'?'#d29922':'#e5534b'))+'">'+(won?'WON':(s0.status==='void'?'PUSH':'LOST'))+' '+money(s0.pnl)+'</span></div>';
