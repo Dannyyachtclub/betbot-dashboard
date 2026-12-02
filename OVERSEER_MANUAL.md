@@ -2,7 +2,11 @@
 
 **For the next AI overseer of this system. Read this first, in full, before touching anything.**
 This file lives in the `betbot-dashboard` repo (Dannyyachtclub) so it survives a Muse reset.
-Last updated: Dec 2, 2026, ~1:15 AM Calgary time, by the main chat: the early-dead
+Last updated: Dec 2, 2026, ~9:35 AM Calgary time, by the daily overseer: the
+Dec 2 slate morning tally (bet 369 push, bet 370 lost, bankroll $547.15), the
+bet 369 settlement-starvation escalation, the open_bet_read zero-stamp root
+cause, the stale placed_pending rows proven booked, and the vision-model OOM /
+memory-guard state. Prior update: Dec 2, ~1:15 AM, by the main chat: the early-dead
 watch, the Remember Wager prefill trilogy, the pick-section verdict, the rack =
 hot-spares-only decision, the FULL BUILD programme (frozen shadow registry, void
 autopsy, line-selection verdict + the user's run-today/decide-tonight ruling, the
@@ -251,13 +255,58 @@ Proof it works (Dec 1, 2026): Bucaramanga v Deportivo Cali rehearsed to
 
 ## 10. Current state snapshot
 
-_As of Dec 2, 2026, ~1:15 AM Calgary — BETTING LIVE (Dec 2 slate queued: 15 games,
-windows from 5:13 AM Calgary):_
-- Bankroll **$561.80** (app = ledger; the anchor was NOT touched by the bet 198
-  correction below), profit **+$48.03**, strategy Second Half Goals: **9W–7L–8V**
-  since Nov 12, 2026 (restated Dec 2 by the bet 198 correction — was 9W–6L–9V /
-  +$65.05); bets max id 365; no open bets; leg 1, consecutive_losses 1; dashboard
-  state `live`.
+_As of Dec 2, 2026, ~9:35 AM Calgary — BETTING LIVE (Dec 2 slate in progress:
+7 of 15 games finalised, 8 pending, next window Cukaricki v Javor ~9:43 AM):_
+- Bankroll **$547.15** (app = ledger, drift $0 on the live export), profit
+  **+$33.38**, strategy Second Half Goals: **9W–8L–9V** since Nov 12, 2026;
+  bets max id 372; no open bets; ladder rung 3, consecutive_losses 2; dashboard
+  state `live`, export fresh.
+- **Dec 2 slate so far (morning):** 15 picks posted 8:20 PM Calgary Dec 1.
+  Jeonbuk skipped (2H goal before the window); Silivrispor window-starved in
+  the shared 4:30 AM cluster; Keciorengucu ABORTED at minute 64 —
+  `slip_money_unreadable`, 617s of window left, retry rules treat "unreadable"
+  as never-retryable (the self-healing money-check build is approved and lands
+  at tonight's rest-stop; no money moved, balance proven unchanged). **Bet 369
+  Trabzon FK v Sariyer $14.65 @ 1.775 Over 2 — PUSH/void**, booked 6:25 AM on
+  balance_proof (final 2-0; would have won on the slip's 2H Over 0.5 — exhibit A
+  for tonight's line decision). **Bet 370 Struga v Tikves $14.65 @ 1.949 Over
+  1.75 — LOST −$14.65**, booked 7:20 AM by the evidence arm (channels
+  score + balance, final_score 1-0 written at booking; finality 7:10 AM →
+  booked lag ~10 min). Brezice + Tychy both skipped in the shared 8:00 AM
+  window (Brezice staging failed 12× pre-window, declared at T-28 min; Tychy
+  nav_budget_exhausted) — no money moved.
+- **Starvation watch:** ONE escalation fired Dec 2 — bet 369,
+  [BROKEN FOUND] in #status 6:10 AM Calgary (130 deferrals / 30 min); the bet
+  booked 15 min later and the queue freed. No audit_against_booking mismatch
+  and no live_outcome_provisional_broken events on record.
+- **open_bet_read root cause (residual (a) CLOSED as investigated, Dec 2):**
+  the runner's open-bet watch DOES run — 25 `open_bet_watch_pass` events on
+  record, including a forced pass for bet 369 at 6:09 AM — but every pass
+  stamps 0. `_stamp_open_bet_read` (flow.py) fail-closes silently: it needs the
+  My Bets row's score AND both rendered team names verifying via
+  `_names_match`, and every failure path is swallowed with no diagnostic
+  event, so the stamp gate never passes and nothing says why. Fix direction
+  (at rest, defect protocol): emit a diagnostic counter event naming which
+  gate failed. The live-score card is unaffected (it reads live_outcome).
+- **Stale placed_pending rows (residual (b) PROVEN, Dec 2):** both rows are
+  stale signal-side split state only — Macarthur FC v Melbourne City is bet
+  317, booked LOST −$6.41, final 2-0; Sportivo Trinidense v Recoleta is bet
+  342, booked WON +$6.62, final 1-2. No money is unbooked. Flip the two signal
+  rows at the next at-rest landing; do not write the ledger mid-slate.
+- **Memory / brain (Dec 2):** the vision llama-server was OOM-killed at
+  1:54 AM Calgary after swelling to ~7.1 GB (no bet affected). The DI memory
+  guard is live (2-min cadence): the vision model now sits capped at
+  ~5.47 GB RSS, mem available ~0.99 GB, swap ~1.3 GB used. The brain
+  (pick-reader) timed out twice this morning (7:44 AM, 9:05 AM Calgary) and
+  recovered both times — the known shared-slot starvation pattern; it is on
+  tonight's rest-stop defect list, not watch-and-hope.
+- **Capture gate (Dec 2, last 24h):** 14,667 records, 4.53%
+  rejected-and-recaptured, **zero unknown-exhaustions**; settle-churn band
+  (0.90–0.98) is the largest reject bucket. Still NO PNG-row sharpness
+  evidence in the log, so the 100 → ~150 retune stays **deferred**.
+- Pre-slate checklist Dec 2 9:35 AM: **READY WITH WARNINGS — 0 RED**
+  (YELLOW: slip-empty evidence 23m old, the 2 stale rows above, keypad
+  memory unproven on the freshest evidence).
 - **Dec 1 slate (15 games) FINAL: 1 placed, 3 skipped, 11 expired.** The one placed bet —
   **bet 365, Ironi Tiberias v Hap. Ramat Gan, $9.52 @ 1.825 (receipt LA9584785841W) —
   LOST** (official FT 1-0, goal at 31', second half scoreless), booked LOST by the new
