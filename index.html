@@ -1399,6 +1399,45 @@ b.addEventListener('pointerdown',skip);window.addEventListener('keydown',skip);}
 </section>
 
 
+<section class="panel" id="glancePanel" style="display:none">
+  <div id="glanceGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px">
+    <div><div style="font-size:12px;letter-spacing:.14em;color:var(--faint)">ARE WE WINNING?</div>
+      <div id="glanceBankroll" style="font-size:44px;font-weight:800;line-height:1.05">—</div>
+      <div id="glanceToday" style="font-size:20px">—</div></div>
+    <div><div style="font-size:12px;letter-spacing:.14em;color:var(--faint)">IS EVERYTHING OK?</div>
+      <div style="display:flex;align-items:center;gap:12px;padding-top:8px"><span id="glanceLight" style="width:38px;height:38px;border-radius:50%;background:#888;display:inline-block"></span><span id="glanceState" style="font-size:30px;font-weight:800">—</span></div></div>
+    <div><div style="font-size:12px;letter-spacing:.14em;color:var(--faint)">WHAT'S NEXT?</div>
+      <div id="glanceNext" style="font-size:19px;font-weight:700;padding-top:6px">—</div>
+      <div id="glanceCountdown" style="font-size:34px;font-weight:800">—</div></div>
+  </div>
+  <div id="glanceTicket" style="padding-top:12px"></div>
+</section>
+<section class="panel" id="imranSlatePanel" style="display:none">
+  <div class="panel-head"><h2>Today's Games</h2><span class="sub" id="imranSlateSub">CALGARY TIME</span></div>
+  <div id="imranSlateBar"></div>
+  <div id="imranSlateStrip" style="display:flex;flex-wrap:wrap;gap:8px;padding-top:10px"></div>
+  <details style="padding-top:10px"><summary>Game details</summary><div id="imranSlateBody"></div></details>
+</section>
+<section class="panel" id="imranExecPanel" style="display:none">
+  <div class="panel-head"><h2>How Well The Bot Is Playing</h2><span class="sub">AT A GLANCE</span></div>
+  <div id="imranExecBody" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px"></div>
+</section>
+<section class="panel" id="imranTestPanel" style="display:none">
+  <div class="panel-head"><h2>What We're Testing</h2><span class="sub">PAPER TESTS ONLY</span></div>
+  <div id="imranTestBody"></div>
+</section>
+<section class="panel" id="imranNumbersPanel" style="display:none">
+  <div class="panel-head"><h2>The Real Numbers</h2><span class="sub">ALL-TIME</span></div>
+  <div id="imranNumbersBody"></div>
+  <div id="imranCurve" style="padding-top:12px"></div>
+  <div id="imranPots" style="display:flex;gap:18px;padding-top:12px;align-items:flex-end"></div>
+  <div id="imranStairs" style="padding-top:14px"></div>
+  <details style="padding-top:10px"><summary>Number details</summary><div id="imranNumbersDetail"></div></details>
+</section>
+<section class="panel" id="imranReadyPanel" style="display:none">
+  <div class="panel-head"><h2>Ready For Today</h2><span class="sub">DAILY CHECKS</span></div>
+  <div id="imranReadyBody"></div>
+</section>
   <footer>
     <div>DI QUANTUM CORE · ALPHA GOAL × BETBOT<br/>Live data from the bot exporter — refreshed every 60s. Settled results only; open positions stay sealed.</div>
     <div style="text-align:right"><a href="continuity.html" style="color:var(--faint);text-decoration:none;border-bottom:1px dotted var(--faint)">HOW THIS SYSTEM WORKS \u2014 AND HOW TO REBUILD IT</a><br/>DISCORD REMAINS THE OPS CONSOLE OF RECORD.<br/>PAST PERFORMANCE NEVER GUARANTEES FUTURE RESULTS.</div>
@@ -5753,5 +5792,122 @@ function bannerScoreHTML(seg, totalText, clockText, windowLive, force){
 .syslog-ev{flex-basis:100%;font-family:var(--mono);font-size:11px;color:var(--faint);letter-spacing:.04em;padding-left:150px}
 @media(max-width:760px){.syslog-ev{padding-left:0}.syslog-t{min-width:0}}
 </style>
+<script>
+/* IMRAN VIEW glance layer (FULL BUILD WS1, design: glance-first).
+   Renders payload.imran_view + headline fields only. No-op when
+   imran_view is absent — the page renders exactly as before.
+   Motion only reflects real state: pulse = camping now / live bet. */
+(function(){
+  var URL='https://raw.githubusercontent.com/Dannyyachtclub/betbot-dashboard-data/main/dashboard.json';
+  function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+  function money(v){ if(v==null) return '—'; return (v<0?'-$':'+$')+Math.abs(v).toFixed(2); }
+  function show(id,on){ var el=document.getElementById(id); if(el) el.style.display=on?'':'none'; }
+  var SHORT={ghost_camp:'Record every game fully, bet or not.',fair_price:"Beat the bookmaker's own late-goal price.",price_value:'Take better prices than the late price.',entry_minute:'Find the best minute to enter.',odds_bands:'Find which price ranges pay.',price_velocity:'Read rising and falling prices.',team_profiles:'Find teams that score late.',line_study:'Test bigger goal lines, better pay.',overlap_triage:'Work clashing games in best order.',shadow_ladders:'Test staking plans on paper.',shadow_under:'Test the no-more-goals side.'};
+  var nextAt=null, cdTimer=null;
+  function tickCd(){
+    var el=document.getElementById('glanceCountdown'); if(!el) return;
+    if(!nextAt){ el.textContent='—'; return; }
+    var s=Math.max(0,Math.floor((nextAt-Date.now())/1000));
+    var h=Math.floor(s/3600), m=Math.floor(s%3600/60), ss=s%60;
+    el.textContent=(h>0?h+'h ':'')+String(m).padStart(2,'0')+'m '+String(ss).padStart(2,'0')+'s';
+  }
+  function render(p){
+    var iv=p&&p.imran_view, on=!!iv;
+    ['glancePanel','imranSlatePanel','imranExecPanel','imranTestPanel','imranNumbersPanel','imranReadyPanel'].forEach(function(id){ show(id,on); });
+    if(!iv) return;
+    var st0=(p.strategies||[])[0]||{}, ss=p.system_status||{};
+    // GLANCE 1: winning — bankroll huge, today P/L
+    document.getElementById('glanceBankroll').textContent = p.bankroll_total!=null? '$'+Number(p.bankroll_total).toFixed(2):'—';
+    var tp=st0.pnl_today;
+    document.getElementById('glanceToday').innerHTML = 'Today '+(tp==null?'—':('<span style="color:'+(tp>=0?'var(--green,#3fb950)':'#e5534b')+'">'+money(tp)+'</span>'));
+    // GLANCE 2: status light from readiness verdict + system state
+    var rd=iv.readiness||{}, probs=(rd.lines||[]).filter(function(l){return l.state==='problem'}).length;
+    var light=document.getElementById('glanceLight'), word=document.getElementById('glanceState');
+    if(ss.state && ss.state!=='live'){ light.style.background='#e5534b'; word.textContent='STOPPED'; }
+    else if(probs>0){ light.style.background='#e5534b'; word.textContent='NEEDS A LOOK'; }
+    else if((rd.lines||[]).some(function(l){return l.state==='watch'})){ light.style.background='#d29922'; word.textContent='NEEDS A LOOK'; }
+    else { light.style.background='#3fb950'; word.textContent='ALL GOOD'; }
+    // GLANCE 3: next game + live countdown (Calgary Dec = UTC-6)
+    var games=(iv.slate_board&&iv.slate_board.games)||[];
+    var nxt=games.filter(function(g){return g.status_plain==='Waiting'||g.status_plain==='Camping now'})[0];
+    if(nxt){
+      document.getElementById('glanceNext').textContent=nxt.game;
+      var m=/(\d+):(\d+)\s*(AM|PM)/.exec(nxt.window_open_calgary||'');
+      if(m){ var hh=(parseInt(m[1])%12)+(m[3]==='PM'?12:0);
+        nextAt=new Date(iv.slate_board.date_calgary+'T'+String(hh).padStart(2,'0')+':'+m[2]+':00-06:00').getTime(); }
+      if(!cdTimer) cdTimer=setInterval(tickCd,1000);
+      tickCd();
+    } else { document.getElementById('glanceNext').textContent='No more games today'; document.getElementById('glanceCountdown').textContent=''; nextAt=null; }
+    // LIVE BET ticket / last settled stamp
+    var tk='';
+    if((p.open_bets||[]).length){ var b=p.open_bets[0];
+      tk='<div style="border:1px dashed var(--faint);border-radius:10px;padding:10px 14px"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#e5534b;animation:glancePulse 1.2s infinite"></span> <b>LIVE BET</b> · '+esc(b.game)+'<br><span style="font-size:22px;font-weight:800">$'+Number(b.stake).toFixed(2)+' → '+Number(b.odds).toFixed(2)+' → TO RETURN $'+(Number(b.stake)*Number(b.odds)).toFixed(2)+'</span>'+(b.live_score?' · <b>'+esc(b.live_score)+'</b> '+(b.live_clock?esc(b.live_clock):''):'')+'</div>';
+    } else if((p.settled_bets||[]).length){ var s0=p.settled_bets[0];
+      var won=s0.status==='won';
+      tk='<div style="border:1px solid var(--faint);border-radius:10px;padding:10px 14px">'+esc(s0.game)+' <span style="font-size:20px;font-weight:800;color:'+(won?'var(--green,#3fb950)':(s0.status==='void'?'#d29922':'#e5534b'))+'">'+(won?'WON':(s0.status==='void'?'PUSH':'LOST'))+' '+money(s0.pnl)+'</span></div>';
+    }
+    document.getElementById('glanceTicket').innerHTML=tk;
+    // TODAY'S GAMES strip + pull-through bar
+    var h=(iv.slate_board||{}).headline||{};
+    var served=(h.placed||0)+(h.skipped||0)+(h.missed||0), total=h.games_total||0;
+    document.getElementById('imranSlateBar').innerHTML='<div style="font-size:20px;font-weight:800">SERVED '+served+' OF '+total+'</div><div style="height:14px;border-radius:7px;background:rgba(127,127,127,.25);overflow:hidden"><div style="height:100%;width:'+(total?Math.round(served/total*100):0)+'%;background:#3fb950"></div></div>'+(h.served_state==='accruing'?'<div style="color:var(--faint);font-size:12px;padding-top:4px">Still counting — day not finished</div>':'');
+    var sub=document.getElementById('imranSlateSub'); if(sub) sub.textContent=((iv.slate_board||{}).date_calgary||'')+' · CALGARY TIME';
+    function dotColor(g){ var s=g.status_plain;
+      if(s==='Camping now') return '#58a6ff'; if(s==='Bet placed') return '#3fb950';
+      if(s==='Settled') return '#d29922'; if(s.indexOf('Skipped')===0) return '#e3b341';
+      if(s.indexOf('Missed')===0) return 'transparent'; return '#6e7681'; }
+    document.getElementById('imranSlateStrip').innerHTML=games.map(function(g){
+      var missed=g.status_plain.indexOf('Missed')===0, camping=g.status_plain==='Camping now';
+      return '<div title="'+esc(g.game+' — '+g.status_plain)+'" style="width:52px;text-align:center"><div style="width:30px;height:30px;margin:0 auto;border-radius:50%;background:'+dotColor(g)+';'+(missed?'border:2px solid #e5534b;':'')+(camping?'animation:glancePulse 1.2s infinite;':'')+'"></div><div style="font-size:10px;color:var(--faint);padding-top:3px">'+esc(g.window_open_calgary||'')+'</div></div>';
+    }).join('');
+    document.getElementById('imranSlateBody').innerHTML=games.map(function(g){ return '<div style="padding:5px 0"><b>'+esc(g.game)+'</b> · '+esc(g.kickoff_calgary)+' · window '+esc(g.window_open_calgary)+' – '+esc(g.window_close_calgary)+' · '+esc(g.status_plain)+'</div>'; }).join('');
+    // EXECUTION big tiles
+    var ex=iv.execution||{}, fd=ex.first_drive||{}, cc=ex.camp_cycles||{}, sa=ex.stage_alerts||{}, rh=ex.rehearsals||{};
+    function tile(big,label){ return '<div style="border:1px solid rgba(127,127,127,.3);border-radius:10px;padding:12px"><div style="font-size:32px;font-weight:800">'+big+'</div><div style="font-size:12px;color:var(--faint)">'+label+'</div></div>'; }
+    document.getElementById('imranExecBody').innerHTML =
+      tile(fd.attempts? Math.round((fd.rate||0)*100)+'%':'—','Placed first try')+
+      tile(cc.median_ms!=null? Math.round(cc.median_ms/1000)+'s':'—','Typical placing time')+
+      tile(String(sa.count||0),'Slow moments today')+
+      tile(rh.runs? (rh.dry_run_complete+' / '+rh.runs):'0','Practice runs finished clean');
+    // TESTING race lanes
+    document.getElementById('imranTestBody').innerHTML=(iv.testing||[]).map(function(t){
+      var pct=t.samples_needed? Math.min(100,Math.round(t.samples_have/t.samples_needed*100)):0;
+      var col=t.status==='Proven'?'#3fb950':(t.status==='Refuted'?'#e5534b':'#58a6ff');
+      var state=t.status==='Refuted'?'✝ ':(t.status==='Waiting for the full-game recorder'?'WAITING FOR RECORDER':'COLLECTING '+t.samples_have+' OF '+t.samples_needed);
+      return '<div style="padding:8px 0"><div style="display:flex;justify-content:space-between;gap:10px"><span>'+esc(SHORT[t.key]||t.question_plain)+'</span><span style="color:var(--faint);font-size:12px">'+state+'</span></div><div style="height:10px;border-radius:5px;background:rgba(127,127,127,.25);overflow:hidden"><div style="height:100%;width:'+pct+'%;background:'+col+'"></div></div></div>';
+    }).join('');
+    // HONEST NUMBERS gauges
+    var hn=iv.honest_numbers||{}, sp=hn.sample_progress||{};
+    var bpct=sp.pct||0;
+    document.getElementById('imranNumbersBody').innerHTML=
+      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px"><div><div style="font-size:40px;font-weight:800">'+money(hn.profit_per_window_served)+'</div><div style="font-size:12px;color:var(--faint)">Profit per game served</div></div>'+
+      '<div><div style="font-size:20px;font-weight:700;padding-top:6px">PROOF '+(sp.placed_bets||0)+' OF '+(sp.needed||79)+'</div><div style="height:16px;border-radius:8px;border:1px solid rgba(127,127,127,.5);overflow:hidden"><div style="height:100%;width:'+bpct+'%;background:'+(bpct>=100?'#3fb950':'#d29922')+'"></div></div><div style="font-size:12px;color:var(--faint)">Battery fills to MEANINGFUL at '+(sp.needed||79)+'</div></div></div>';
+    document.getElementById('imranNumbersDetail').innerHTML='<div style="padding:5px 0">Total profit '+money(hn.profit_total)+' · per bet placed '+money(hn.profit_per_placed_bet)+' · '+hn.windows_served+' windows served · bankroll $'+(hn.bankroll!=null?Number(hn.bankroll).toFixed(2):'—')+'</div>';
+    // bankroll curve (draw-in on load: single SVG polyline, real equity)
+    var eq=(st0.equity||[]).map(function(r){return r[1]}).filter(function(v){return typeof v==='number'});
+    if(eq.length>1){ var mn=Math.min.apply(null,eq), mx=Math.max.apply(null,eq), rg=(mx-mn)||1;
+      var pts=eq.map(function(v,i){ return (i/(eq.length-1)*300).toFixed(1)+','+(58-((v-mn)/rg)*52).toFixed(1); }).join(' ');
+      document.getElementById('imranCurve').innerHTML='<div style="font-size:12px;color:var(--faint)">BANKROLL CURVE</div><svg width="300" height="64" viewBox="0 0 300 64" style="max-width:100%"><polyline points="'+pts+'" fill="none" stroke="#3fb950" stroke-width="2"/></svg>';
+    }
+    // two pots as jars
+    if(hn.pot_size!=null && hn.bankroll){ var pot=Number(hn.pot_size), other=Math.max(0,Number(hn.bankroll)-pot);
+      function jar(v,label){ var pct=Math.min(100,Math.round(v/Number(hn.bankroll)*100)); return '<div style="text-align:center"><div style="width:64px;height:90px;border:2px solid rgba(127,127,127,.6);border-radius:0 0 12px 12px;position:relative;overflow:hidden;margin:0 auto"><div style="position:absolute;bottom:0;left:0;right:0;height:'+pct+'%;background:#58a6ff"></div></div><div style="font-size:12px;padding-top:4px">'+label+'<br>$'+v.toFixed(2)+'</div></div>'; }
+      document.getElementById('imranPots').innerHTML=jar(pot,'POT IN PLAY')+jar(other,'POT RESTING');
+    }
+    // stake staircase, Plan B rungs
+    var rungs=[9.52,14.65,37.19,94.41,123.10], cur=hn.ladder_rung||1;
+    document.getElementById('imranStairs').innerHTML='<div style="font-size:12px;color:var(--faint)">STAKE STAIRS</div><div style="display:flex;align-items:flex-end;gap:6px">'+rungs.map(function(r,i){ var here=(i+1)===cur; return '<div style="text-align:center"><div style="width:52px;height:'+(18+i*14)+'px;border-radius:6px 6px 0 0;background:'+(here?'#d29922':'rgba(127,127,127,.35)')+'"></div><div style="font-size:11px;padding-top:3px">$'+r.toFixed(2)+(here?'<br><b>YOU ARE HERE</b>':'')+'</div></div>'; }).join('')+'</div>';
+    // READINESS traffic light
+    var verdict = probs>0? 'NOT READY' : 'READY';
+    document.getElementById('imranReadyBody').innerHTML='<div style="display:flex;align-items:center;gap:12px"><span style="width:34px;height:34px;border-radius:50%;background:'+(probs>0?'#e5534b':'#3fb950')+'"></span><span style="font-size:30px;font-weight:800">'+verdict+'</span></div>'+
+      '<div style="display:flex;gap:16px;flex-wrap:wrap;padding-top:12px">'+(rd.lines||[]).slice(0,5).map(function(l){ return '<div style="text-align:center;min-width:64px"><div style="width:20px;height:20px;margin:0 auto;border-radius:50%;background:'+(l.state==='ok'?'#3fb950':(l.state==='problem'?'#e5534b':'#d29922'))+'"></div><div style="font-size:11px;padding-top:4px">'+esc(l.label_plain)+'</div></div>'; }).join('')+'</div>';
+  }
+  function poll(){
+    fetch(URL+'?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){ render(j); }).catch(function(){});
+  }
+  var st=document.createElement('style'); st.textContent='@keyframes glancePulse{0%{opacity:1}50%{opacity:.35}100%{opacity:1}}'; document.head.appendChild(st);
+  poll(); setInterval(poll,60000);
+})();
+</script>
 </body>
 </html>
