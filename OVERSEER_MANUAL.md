@@ -2,12 +2,14 @@
 
 **For the next AI overseer of this system. Read this first, in full, before touching anything.**
 This file lives in the `betbot-dashboard` repo (Dannyyachtclub) so it survives a Muse reset.
-Last updated: Dec 1, 2026, ~5:05 PM Calgary time, by the main chat: Dec 1 slate final
-tally, four defect cycles, the Smoothness Programme (7 items) landed and proven, the
-score-write fix, the soak false alarm + fixture-liveness protocol, and the resume
-(fix_landed + resumed appended 5:01 PM; dashboard state `live`). Prior update: Dec 1,
-~9:35 AM by the daily overseer. Prior full audit: Nov 30, 2026 (79 items: 68 live,
-10 present-not-exercised, 1 missing/superseded).
+Last updated: Dec 2, 2026, ~1:15 AM Calgary time, by the main chat: the early-dead
+watch, the Remember Wager prefill trilogy, the pick-section verdict, the rack =
+hot-spares-only decision, the FULL BUILD programme (frozen shadow registry, void
+autopsy, line-selection verdict + the user's run-today/decide-tonight ruling, the
+bet 198 book correction), the Imran glance dashboard, and ghost-camp Phase A.
+Prior update: Dec 1, ~5:05 PM (Dec 1 slate tally, four defect cycles, the Smoothness
+Programme, the score-write fix, the soak/liveness protocol, the resume). Prior full
+audit: Nov 30, 2026 (79 items: 68 live, 10 present-not-exercised, 1 missing/superseded).
 
 > **This manual is alive.** Any overseer who changes a loop, lands a fix, discovers how
 > something works, or changes the system's state MUST update this file in the same session
@@ -61,6 +63,8 @@ reports, the site, scheduling — runs on **Calgary time, 12-hour clock**.
 | Keepalive | ~1 min cycle | holds Bet365 in the phone foreground ("browsed to live" / "my bets" taps), foreground standdown + idle relaunch when the launcher intrudes |
 | Heartbeat | hourly | "Alive and all good" to #status; bankroll / pnl_today / queued to the event log |
 | Dashboard exporter | ~15–60 s | `betbot-dashboard-live` pushes `dashboard.json` to the data repo |
+| Early-dead watch | per runner cycle | finalises a queued game skipped **pre-window** when a 2H goal is proven to stand (goal-stands proof over park/camp reads); the next game pulls forward |
+| Ghost-camp recorder (Phase A) | per runner cycle | consolidates the durable record into per-game ghost records (score + 2H Over 0.5 price stamps + final score) for **every** queued game, bet or not; record-only, never drives the phone (Phase B visits need their own registry amendment) |
 | brain_guard | every 10 min (cron) | watches the local model / brain health |
 | Ledger backup | daily 10:30 AM UTC | pushes ledger backups to `di-quantum-core-backups` |
 | Disk cleanup | daily 5:30 AM UTC | pressure-gated cleanup (`disk_cleanup.py`); scratch trees only when >10 days old |
@@ -79,6 +83,10 @@ reports, the site, scheduling — runs on **Calgary time, 12-hour clock**.
 - **Brink rehearsal loops** — §4.
 - **Audits** — full-system checklist audits like the Dec 1, 2026 one (79 items) when the user
   asks for a "make sure" rundown, or after any reset/recovery.
+- **Full Build overseer-side tools** (built Dec 2, 2026; run from the goal workspace, no
+  landing needed): slate collision map + per-game passports at each slate post, near-miss
+  ledger + same-night slate autopsy nightly. Programme tracker:
+  `hidden_files/full_build_programme.md` in the goal workspace.
 
 ## 4. Idle rehearsal (brink) — "if it's not betting, it should be rehearsing"
 
@@ -157,6 +165,27 @@ Proof it works (Dec 1, 2026): Bucaramanga v Deportivo Cali rehearsed to
   first, then balance evidence; Bet365's Settled tab is an audit channel only, and a
   contradicting posting raises a loud audit mismatch — it never silently overwrites a
   booking.
+- **Canonical taken price** (adopted Dec 2, 2026): the price on the Bet Ref-bearing
+  placement confirmation; a Settled-tab slip read supersedes it. `bets.odds` has mixed
+  provenance (signal placeholder / pre-tap camp quote / confirmation readback — it
+  disagreed with the confirmation on 8 of 15 placed bets), so never treat the row's
+  odds as the taken price without that check.
+- **Void booking:** a void books only on a Bet365 slip/Settled read stating void/push,
+  or on proven finality + sustained two-read agreement in the stake-returned band +
+  taken-line arithmetic grading a push. Balance evidence while the match may still be
+  live never books a void (bet 198 was mis-booked exactly that way; corrected Dec 2,
+  2026 — see §10). Regression bench: `scratch/void_guard_build` (28/28), adopted as a
+  bench, not landed standalone.
+- **Line selection — OPEN DECISION (Dec 2, 2026):** the camp cascade takes the integer
+  goal line (T+1.0) whenever the payoff-equivalent T+0.5/T+0.75 tiers price below the
+  1.65 floor, and the signal's market string is never checked against the taken line
+  anywhere in the placement path. Code comments attribute the cascade to Imran's
+  Nov 18 clarified spec ("the push line IS in the set and qualifies per Imran's spec"),
+  which contradicts the slips' "2nd Half Over 0.5" — a slips-vs-rule contradiction, not
+  a locate bug. **User ruling (Dec 2, 1:05 AM): the Dec 2 slate runs on the current
+  rule; the decision is made tonight, before the Dec 3 slate.** Until then, do not
+  "fix" the cascade unilaterally, and do not land the built line-kind gate ahead of
+  the decision — it would block the currently-permitted cascade.
 - **Skip** a game if a second-half goal is scored before its window opens (judged from a
   halftime score snapshot).
 - **Time/date:** Calgary time, 12-hour clock, everywhere user-facing. If Imran's slips carry
@@ -166,6 +195,13 @@ Proof it works (Dec 1, 2026): Bucaramanga v Deportivo Cali rehearsed to
 - **Queued game cards carry the date of the game** (exporter `kickoff_date`/`kickoff_day`
   verbatim; site shows an "UP NEXT — TODAY'S/TOMORROW'S GAMES · <date>" heading and a day
   tag on every card in multi-day queues). Keep this feature.
+- **Site design ruling (user, Dec 2, 2026): design for a glance, not for reading.** The
+  home screen answers only: are we winning / is everything OK / what's next — huge
+  type, labels ≤ 4 words, details one tap deeper; the slate as filling game blocks +
+  a SERVED progress bar; pots as jars, the ladder as a staircase with YOU ARE HERE;
+  the testing board as race lanes; readiness as a traffic light. Motion only ever
+  reflects a real state change. Every panel renders real exporter data only, with
+  honest accruing states where the data doesn't exist yet.
 - Builder scratch only in `/root/betbot/scratch`, never /tmp. Keep each landed fix's build
   tree; prune the rest before disk pressure builds (disk was 95% full at the reset).
 
@@ -215,10 +251,13 @@ Proof it works (Dec 1, 2026): Bucaramanga v Deportivo Cali rehearsed to
 
 ## 10. Current state snapshot
 
-_As of Dec 1, 2026, ~5:05 PM Calgary (Dec 1, 2026, ~11:05 PM UTC) — BETTING LIVE:_
-- Bankroll **$561.80** (app = ledger), profit **+$65.05**, strategy Second Half Goals:
-  **9W–6L–9V** since Nov 12, 2026; bets max id 365; no open bets; leg 1,
-  consecutive_losses 1; dashboard state `live`.
+_As of Dec 2, 2026, ~1:15 AM Calgary — BETTING LIVE (Dec 2 slate queued: 15 games,
+windows from 5:13 AM Calgary):_
+- Bankroll **$561.80** (app = ledger; the anchor was NOT touched by the bet 198
+  correction below), profit **+$48.03**, strategy Second Half Goals: **9W–7L–8V**
+  since Nov 12, 2026 (restated Dec 2 by the bet 198 correction — was 9W–6L–9V /
+  +$65.05); bets max id 365; no open bets; leg 1, consecutive_losses 1; dashboard
+  state `live`.
 - **Dec 1 slate (15 games) FINAL: 1 placed, 3 skipped, 11 expired.** The one placed bet —
   **bet 365, Ironi Tiberias v Hap. Ramat Gan, $9.52 @ 1.825 (receipt LA9584785841W) —
   LOST** (official FT 1-0, goal at 31', second half scoreless), booked LOST by the new
@@ -263,13 +302,12 @@ _As of Dec 1, 2026, ~5:05 PM Calgary (Dec 1, 2026, ~11:05 PM UTC) — BETTING LI
   basis change still matters: the site now follows Calgary's zone by name, whatever
   Alberta's rules do in future. (Five stale comments in index.html still say "Regina"
   about the exporter — documentation only, tidy whenever next editing the file.)
-- Open items: Dec 1 slate live proof today (queue/sealed cards + countdown, windows from
-  12:43 PM Calgary); settle-churn tune (e) and pre-window session probe (f) queued behind
-  the slate (landings need an empty queue); site-pulse feed blend still open (display-layer,
-  quiet morning only — Dec 1 check: `events` and `agent_activity` newest rows agree when
-  parking activity is flowing; the stale gap appears on quiet evenings); standing research
-  loop only if the user asks. #reports channel is now configured (see §8) — the earlier
-  open user decision is closed by reality.
+- Open items: the Full Build landing queue (see the Dec 2 block below) — stage-budget
+  alarms; the WS2b placement gates in their fixed internal order, the line-kind gate
+  LAST and only after the user's line-rule decision; the camp cycle-budget module.
+  Plus the Dec 1 residuals listed at the end of the Dec 1 afternoon block
+  (open_bet_read stamps; the 2 stale Nov 27/28 placed_pending rows). #reports channel
+  is configured (see §8).
 - **AGGRESSIVE MODE ON** Nov 30, 2026 (~9:05 PM Calgary, user ruling): staking switched
   from Conservative Plan A (3 pots) to **Aggressive Plan B (2 pots)**. Method: services
   stopped together at rest (ladder rung 1, no sequence in flight, no open bets),
@@ -364,6 +402,158 @@ _As of Dec 1, 2026, ~5:05 PM Calgary (Dec 1, 2026, ~11:05 PM UTC) — BETTING LI
   with evidence; (c) Item 3 Stage A latency savings are log-projected, not live-benched;
   (d) one re-soak run hit a volatile minor-league market that repriced/vanished
   mid-relocate — the guards correctly refused an unconfirmed tap (no defect).
+
+- **DEC 1 EVENING — EARLY-DEAD WATCH LANDED + TWO VERDICTS.**
+  *Early-dead watch* (user directive: a 2H goal before the window means the game is
+  dead — move on): the halftime-baseline skip judge was correct but fired only at the
+  first camp poll ≥ 63' — a median 9 match-minutes (max 16) after the goal, even
+  though park reads had often stamped the risen total minutes earlier and nothing
+  consumed them. New `betbot/early_dead.py` (sha `2f5d4273…`) replays the durable
+  record (park reads + camp gate reads, baseline seeded with the camp seeder's
+  precedence) through live_outcome's goal-stands proof, with watch-specific
+  strictness: a 2H baseline witness is required (a read at ≥46' still at the baseline
+  total before the rise), candidates open only on a transition from at/below
+  baseline, and every proof read must be pre-window — a confirmation needing an
+  in-window read retires the candidate to the camp. On proof it finalises the signal
+  skipped with the camp's own `camp_2h_goal_skip` shape + `source='early_dead_watch'`
+  and releases the park/target so the next game pulls forward. Runner hook landed
+  with it (runner sha `1509c5918…` at landing; +73/−0, yields whole while any window
+  is armed). Bench 19/19. Expected kill lag ~3–7 min after the goal on fresh records
+  (bounded by park-read coverage/cadence), vs 9–16 min before. **Open user
+  question:** a game killed early never camps, so it produces no 67–75' record-late
+  price tail (the Nov 24 line-study order) — park reads up to the kill are kept, and
+  a tail-holding variant exists if the user asks; ghost-camp (below) may moot it.
+  *Pick-section verdict: NOT a defect.* The brink-only `pick_section_unproven`
+  failures (Dec 1, 9–11 PM rounds) were genuine Esoccer market velocity — lines
+  re-basing in ~43 s, a goal landing in the read gap; the proof exists only in the
+  rehearsal harness (zero occurrences in production code), production locates on
+  fresh frames and its worst case is a skip, never a wrong-line bet. The optional
+  PINROW harness patch was built in scratch (`pick_section_proof_build`) and
+  deliberately left unlanded.
+  *Phone-rack decision (user, Dec 1): HOT SPARES ONLY.* A multi-phone rack is
+  failover hardware for the one Bet365 account/system — never duplicate accounts:
+  Bet365's terms allow one account per person, and duplicates risk closure of the
+  original account and voided winnings. Multi-app scaling is not being pursued;
+  purchase timing still follows the earlier ruling (hardware when the strategy is
+  profitable).
+
+- **THE REMEMBER WAGER PREFILL TRILOGY (Dec 1 evening → Dec 2, 12:22 AM — three
+  landings, all vision_tap.py).** Rehearsals caught a fresh slip opening with a
+  foreign wager already in the field: the Bet365 keypad's "Remember Wager" feature
+  pre-fills the last completed entry's amount, and stake entry assumed a $0 field —
+  its +$N shortcut ADDS (a $1.00 prefill under a $1.00 stake read back $2.00; the
+  money check aborted, correctly, every time — no wrong-money path ever existed).
+  The memory is written at ENTRY time (any entry finished with Done rewrites it,
+  aborted or not), survives slip clears, and persisted for hours. (1) *Audit*
+  (landed Dec 1, 7:27 PM; vision_tap `fc03f80a…` → `6d7fcff9…`): read the carried
+  wager from the post-tap frame before entry — equal to stake → proceed untouched;
+  foreign → new `aborted:slip_prefilled_wager`, deliberately NOT in the retryable
+  tuple. Bench 20/20. (2) *Verified clear* (landed Dec 1, 9:58 PM; → `9859d30c…`):
+  clear the field back to $0.00 using only steps verified by reading the field
+  after each move (DEL key, then the node-less bottom-right grid cell whose
+  geometry comes from the '0' key), retype the stake, verify it reads exactly
+  right before Done; any unverifiable step aborts as safely as before. Bench 31/31
+  incl. a $9.52 stake against the $2.00 prefill. (3) *Pinned field reader* (landed
+  Dec 2, 12:22 AM; → `28d8a651…`, CURRENT production): the clear failed live on a
+  blind (Bet-Builder-shaped) panel because `_kp_field_value` scanned the keypad-open
+  tree for $-amounts and kept the LAST match in tree order — on **57 of 97** frozen
+  keypad frames that was a casino jackpot promo node, not the wager field (one frame
+  "read" $95.22 against a true field of $0.00); both clear gestures were being
+  "verified" against a number no keypad tap can move. The reader is now pinned to
+  the field row (candidates must be x0 ≤ 60, width ≥ 400, height ≥ 80; first match
+  wins; none → honest `field_unreadable` abort, fail-closed and fast). Census over
+  all 97 frames: zero anomalies after the pin. Two live dry drives then completed —
+  `already_zero` and `already_at_stake` (the second drive's $1.00 prefill, seeded
+  by the first drive's completed entry, took the fast path with zero entry taps);
+  the clear gestures against a live foreign field remain bench-proven only (the
+  $2.00 precondition had cleared before a live test could be staged). Residuals:
+  the 'Set Wager' keypad variant carries no wager amount node at all — it aborts
+  safely and fast, and retiring it needs another read channel (separate build); a
+  banner variant using the combined 'Accept Change and' label is not recognised by
+  `_banner_state`'s exact match (separate gap, not folded in). The pre-slate
+  checklist gained an 8th line, **KEYPAD MEMORY** (GREEN at the Dec 2 gate: last
+  recorded remembered wager $1.00).
+
+- **DEC 2 — THE FULL BUILD PROGRAMME, THE LINE-SELECTION VERDICT, BET 198, THE
+  GLANCE DASHBOARD, GHOST-CAMP PHASE A.**
+  The user approved building everything from both DI idea lists (round 1: 28
+  strategy/data items; round 2: 23 execution/pull-through items), shadow-first
+  under the frozen spec registry (`hidden_files/shadow_registry.md` in the goal
+  workspace — 11 specs with pre-set kill/promote bars and earliest judgement dates
+  Dec 9, 2026 → late Jan 2027; **v1.1 amendment**: CLV is judged against the
+  ghost-camp decay curve — the recorder's own slate-wide price-drift profile —
+  rather than raw taken-vs-reference drift, which is mechanically positive as
+  prices decay). Programme tracker: `hidden_files/full_build_programme.md`.
+  *Void autopsy (wave 1):* of the 9 historical voids ($148.42 staked, booked $0),
+  **7 were integer goal-line pushes** (bets 272, 281, 284, 292, 345, 348, 352;
+  $113.80 staked) — in all 7 exactly one 2H goal arrived after entry, so every one
+  would have WON on the intended 2H Over 0.5 (≈ +$107.97 forgone). Zero voids
+  involved abandonment, postponement, or any Bet365 cause.
+  *Line-selection forensic verdict* (report `line_selection_void_investigation.md`
+  in the goal hidden_files): no camp ever seeks a 2nd-half market section — every
+  camp establishes the Asian Lines → Goal Line family {T+0.5, T+0.75, T+1.0}
+  anchored at the live total, and the cascade takes the integer tier T+1.0
+  whenever both lower tiers price below the 1.65 floor; the payoff-equivalent
+  T+0.5 row was present and priced wherever candidate data survives, and wherever
+  a slip survives the tapped row is exactly the rule's output — so this is a
+  **strategy-definition gap, not a locate error and not market unavailability**.
+  The signal's market string is never compared to the taken line in flow.py,
+  vision_tap.py, or runner.py; bet 365 demonstrated the exposure live on Dec 1
+  (read Over 1.5 @ 1.375 and Over 1.75 @ 1.525, took Over 2 @ 1.825). Code
+  comments attribute the cascade to Imran's Nov 18 clarified spec, contradicting
+  the slips — see the OPEN DECISION rule in §7: **the Dec 2 slate runs on the
+  current rule by the user's ruling; decide tonight before the Dec 3 slate.**
+  *Bet 198 correction EXECUTED (Dec 2):* Albacete, $17.02 — booked VOID at ~80'
+  on balance_proof alone by the era's settler; taken line Over 2, final score 1-0
+  = an outright loss (the same mechanism produced proven false voids 196 and 280
+  that week). Corrected void → lost, pnl 0.00 → −$17.02 (row backed up under
+  `scratch/book_corrections/`, a `book_correction` ledger event logged); record
+  now 9W–7L–8V, profit +$48.03. **The live bankroll anchor was NOT touched**
+  ($561.80 is app-anchored; the error lived in the historical tally only). Bet 201
+  (Bedford, $17.60): booked 65 s after placement — impossible as a settlement —
+  but the final total makes its push figure coincidentally correct: no figure
+  correction, provenance annotation only. The void-booking standard (see §7) was
+  proposed with the investigation and benched 28/28 in scratch
+  (`void_guard_build`) — adopted as the regression bench.
+  *CLV coverage is 0/15 placed bets* — price recording stopped at the entry minute
+  for every placed bet (a recording failure, not a strategy result); ghost-camp is
+  the unblock. Sample-size honesty (wave-1 metrics, books reproduced exactly):
+  profit per placed bet +$2.71 (pre-correction basis), +$0.26 per window served;
+  **79 placed bets** are needed for the ROI's 95% CI to exclude zero — 24 placed,
+  so ~55 more placements stand between the system and a statistically meaningful
+  ROI claim.
+  *Dashboard expansion LANDED + PUSHED (Dec 2, ~1:10 AM):* the exporter emits an
+  additive `imran_view` section (production dashboard_export.py sha `51acd287…`)
+  and site commit `7400a3e` renders the glance layer for Imran per the §7 design
+  ruling: glance header (winning? / all good? / what's next?), Today's Games
+  strip with the SERVED progress bar, execution tiles, What We're Testing race
+  lanes, The Real Numbers gauges (including the sample-size battery), and Ready
+  For Today — all real exporter data, honest accruing states, no-op when
+  `imran_view` is absent.
+  *Ghost-camp Phase A LANDED (Dec 2, ~1:12 AM):* `ghost_camp.py` (sha
+  `b3157433…`) + `ghost_reader.py` (sha `9329d73c…`) in production; the runner
+  hook (runner sha `22af2141…`) sits right after the early-dead block with the
+  visit callable **hardcoded None** — consolidation only, zero new phone
+  behaviour, retroactive over the durable log, so Dec 2 games accrue records from
+  day one. Benches: recorder 32/32, hook 20/20. First production pass wrote Ironi
+  Tiberias's ghost record (the store held 105 lines at first check). **Phase B
+  (bounded phone visits) needs its own registry amendment before enabling** —
+  frozen spec #1 promises v1 uses only reads the system already takes. Dec 1
+  baseline the recorder exists to close: core-stamp complete 0/15, priced @75′
+  0/15, finals proven 1/15.
+  *Landing queue still open* (tracker order; parent executes, at rest,
+  queue-empty): (1) stage-budget alarms (wave-1 module, bench 17/17 — pinned
+  budgets: stake_entry 8,000/12,000 ms, locate_slip 6,000/9,000 ms, observe-only,
+  one alert per signal+stage); (2) the WS2b placement gates (bench 23/23) in
+  fixed internal order — To Return arithmetic witness ($0.02 tolerance, fails
+  closed) → score double-witness → kickoff cross-check (interval model; expect
+  ~8% block rate) → keypad pre-warm (establish-only) → triple-identity line-kind
+  gate **LAST and only after the line-rule decision** — plus the one-line live
+  `first_drive` event so the dashboard's first-drive metric becomes exact; (3)
+  the camp cycle-budget module (bench 10/10, proof waits exempt). Overseer-side
+  tools (collision map, passports, near-miss ledger, slate autopsy) run without
+  landing; shadow scorers run on records as ghost data accrues, judgement dates
+  per the frozen registry (first: ghost coverage, Dec 9).
 
 ## 11. Autonomy roadmap — running without Muse (the end goal)
 
