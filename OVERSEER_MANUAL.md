@@ -604,6 +604,98 @@ _As of Dec 2, 2026, ~9:35 AM Calgary — BETTING LIVE (Dec 2 slate in progress:
   landing; shadow scorers run on records as ghost data accrues, judgement dates
   per the frozen registry (first: ghost coverage, Dec 9).
 
+### Dec 2 (evening) — the big rest-stop + the day's landings (all verified; books $547.15, 9W-8L-9V throughout)
+
+- **Page speed (site):** index.html 3.86 MB → 419 KB (two base64 artworks extracted to
+  `img/art-1.jpg`/`art-2.jpg`, lazy-loaded); load 2.51s → 0.89s (commit 9f75d3a).
+- **Live-score card (user rule, Dec 2 voice call):** the bet card shows the live score and
+  the bet's standing against the line actually taken while the game runs; flips to
+  final-pending-write once proven. Landed via the exporter + page (commit 18f6d1e).
+- **OOM containment + DI memory guard (Dec 2, ~1:54 AM Calgary event):** the vision model
+  (llama-server) swelled to 7.1 GB and was OOM-killed; containment = ollama drop-in
+  MemoryHigh 5.5G / MemoryMax 6.5G + keep-alive 30m; a 2-minute memory-guard timer
+  (drop caches < 900 MB available; restart OLLAMA ONLY if still < 700 MB, never betting
+  services, never within ±10 min of a window) is live. Round 3 finished the job at the
+  rest-stop (below): prompt cache capped 256 MiB, vision num_ctx 2048.
+- **10:15 AM nav landing:** the six search-forensic shapes (covering-modal census,
+  dual-entry open incl. the A–Z bar tap, trampoline probe fix, term hygiene, unwind
+  boundary, park-death declaration) — benches 26/26 ext + 30/30 nav; smart ace2dbb4…,
+  runner c00498e5… at the time.
+- **Bet 369 score gap:** the balance_proof booking path was never hooked by the Dec-1
+  score-write fix, so Trabzon booked scoreless; the final "2-0" was later pinned by the
+  base scorecard drive (source settled_slip, Dec 2 13:56Z). The score_write_bp package
+  (score-owed marker + witness-only repair; bench 31/31) landed at the rest-stop.
+  Bet 369 is exhibit A for the line decision: taken Over 2 @ 1.775, finished 2-0 —
+  a push that would have WON on the slip's 2H Over 0.5 (its 0.5 price was never
+  recorded, so the win is proven but not priceable).
+- **Phone outage (Dec 2):** the Executor dials the server's PUBLIC IP outbound TLS
+  (not Tailscale); the day's flaps were Executor dump-handler wedges (heartbeats
+  gapless through them), and the long outage was the phone fully off (battery) from
+  12:17 PM Calgary. R31 detection patches D1 (health reads bridge session state;
+  idle death visible in ~2s) + D2 (responder wedge fast-engage) landed expedited
+  6:02 PM with the dead-game handoff.
+- **Expedited landings (user suspended the after-last-game rule, Dec 2 evening):**
+  6:02 PM — dead-game handoff (a camp proven dead finalises promptly and frees the
+  phone; final-score capture transfers to the ghost arm), R31 D1/D2. 6:14 PM —
+  **the line rule**: cascade candidates are now only T+0.5/T+0.75 (the integer line
+  is filtered before the price test) and the smart.py early-look bypass is closed;
+  bench 18/18; corpus 5,292 frames: base picked the integer 3,395 times, patched 0.
+  Tonight's three evening games ran the new rule. **The loss brake stays OFF**
+  (user reversed it on the voice call: "we gotta keep playing the ladder").
+  Float policy decided: keep $400 in Bet365, sweep $147.15 out — the sweep is the
+  USER's own tap in the app; remind him after the rest-stop.
+- **Placement-budget defect (convicted Dec 2 evening):** New England + Bahia both
+  died `aborted:placement_budget` — the drives were born with ~5s budgets because
+  the budget is computed against the un-extended wall close even when
+  `camp_clock_extend` authorised camping on the match clock. Fixed at the rest-stop:
+  effective close threaded, pre-fire admission at the camp (`skipped:window_tail`,
+  no drive, no orphan rows), second chance priced against the warm-retry cost,
+  budget stamps on the vision_bet event. Bench 36/36 (formula replay of the 4
+  drives + 23/23 historical admissions).
+- **THE REST-STOP (Dec 2, ~8:34–8:39 PM Calgary; pair stopped together, checklist
+  0 RED, books identical):** landed — placement-budget fix (smart 16f47b1e…→final
+  4c83d9f1… after the money patch, flow cd144097…); prefill wiring fix (quotient
+  channel for the 'Set Wager' variant + the `del`/`DEL`/67 sendkey cycle;
+  vision_tap final 856883ac…; benches 27/27 + trilogy green); models package
+  (drop-in LLAMA_ARG_CACHE_RAM=256 + OLLAMA_CONTEXT_LENGTH=2048; journal gate
+  PASSED — "prompt cache is enabled, size limit: 256 MiB", KV 288 MiB;
+  betbot-qwen-round3 created; vision num_ctx 2048 (78d68e02…); health brain
+  tolerance re-cut — 15s + one retry + slow=WARN (dafa96a8…); preload timer
+  ENABLED daily 02:05 UTC — verified slate posts: Dec 2 batch 02:21:21Z,
+  Dec 3 batch 02:30:22Z); Ghost Phase B ENABLED under registry amendment v1.2
+  (ghost_camp 43ec078a… + runner hook; nav-claim fail-closed; bench 10/10 +
+  32/32); 2H half-shadow capture (the line-rule hunk had priced 0/301 polls —
+  the Half chip was never opened; half_shadow.py now stamps it, bench 8/8);
+  ACCEPT-CHANGE-AND banner element (5/5 frozen frames, corpus +5 detections,
+  0 false positives); book_settled_reads capture (phone hooks + capture module,
+  fail-silent proven); score-write-bp (4 files, checklist hashes exact);
+  R9 league field at intake (signals c3df87c8…); staged modules (proof_cert,
+  watch_diag, booking_gate, stage_budget, hashchain, staking_evidence,
+  loss_brake — **INERT, ARMED=False, never imported**); backup extension
+  (ledger_events.jsonl + ghost_reads.jsonl now gzipped into the daily backup);
+  self-healing money check (second window; anchored patch onto current code,
+  bench 31/31 — an "unknown" money read re-proves and retries while the window
+  lives; Keciorengucu's 617s failure is the replayed exhibit).
+  Bookkeeping: bet 301 price corrected to the attested 1.674 (price-field only);
+  signals 317/342 flipped placed_pending → placed (both proven booked);
+  bet-198 book_correction event now mirrored into ledger_events.jsonl as a
+  late-entered line (it always existed in the DB events table, id 134505);
+  orphan attempt rows 376–380 all verified already-final (aborted), no money moved.
+- **HELD, honestly (built-not-landed):** big-rung second-look gate — module
+  landed (second_look.py, bench 16/16) but the runner wiring (evidence collector
+  + arrival hook + resume path) was never built; R8-21 FT-consolidation writer —
+  no production writer exists in any scratch tree (highest-leverage build;
+  Phase B visits + the R19 consolidator prototype are the path); R6
+  booking_basis/score-owed wiring, R7 taken-minute, R17 foreground sensor,
+  R26, R23 packages (design/spec only); camp-budget module (one-authority rule —
+  the placement-budget fix is tonight's authority); push-risk flag (needs
+  re-anchoring onto the new cascade as a bypass guard).
+- **Dec 3 slate:** 10 games, posted 02:30:22Z. Windows (Calgary): Chernihiv
+  5:13 AM, Al Shabab 9:53 AM, Termalica 11:13 AM, Omonia 12:13 PM, Hapoel TA
+  1:13 PM, Lyngby 2:13 PM, Xamax 2:43 PM, Jaen 3:13 PM, Rubio Nu 5:13 PM,
+  Aurora 7:13 PM. No window overlaps; the Lyngby→Xamax→Jaen chain has only
+  10-minute turnarounds. All 10 fixtures are first-seen (no ghost history).
+
 ## 11. Autonomy roadmap — running without Muse (the end goal)
 
 The user’s end state: **the system runs entirely on its own** — server + phone — with no
