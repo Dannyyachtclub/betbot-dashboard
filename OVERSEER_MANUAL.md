@@ -2,7 +2,14 @@
 
 **For the next AI overseer of this system. Read this first, in full, before touching anything.**
 This file lives in the `betbot-dashboard` repo (Dannyyachtclub) so it survives a Muse reset.
-Last updated: Dec 2, 2026, ~9:35 PM Calgary time, by the main chat (rest-stop 2,
+Last updated: Dec 3, 2026, ~9:35 AM Calgary time, by the daily overseer: the
+Dec 2 slate FINAL tally (15 decided: 2 placed, 4 correct skips, 9 our failures;
+day P&L −$14.65; books $547.15, 9W-8L-9V), the first automatic nightly census
+(nightly_census_2026-12-02 in the goal hidden_files), the FT-consolidation
+verification owed from rest-stop 2 (chain verifies; Chernihiv took the
+ft_gap_alarm branch), the Chernihiv absence-verdict fix landed this morning,
+and the Dec 3 pre-mortem + tradability forecast now on file. Prior update:
+Dec 2, 2026, ~9:35 PM Calgary time, by the main chat (rest-stop 2,
 "implement the rest"): the FT-consolidation writer, the second-look gate wired
 real, the R6/R7/R16/R17/R18/R21/R23/R26 wirings, and all ten Round 32 landing
 packages landed and verified in one staging-first window (books $547.15,
@@ -261,6 +268,55 @@ Proof it works (Dec 1, 2026): Bucaramanga v Deportivo Cali rehearsed to
   user — can find it without Muse's workspace.
 
 ## 10. Current state snapshot
+
+_As of Dec 3, 2026, ~9:35 AM Calgary — BETTING LIVE (Dec 3 slate in progress:
+Chernihiv finalised skipped, 9 pending, next window Al Shabab 9:53 AM;
+pre-slate checklist READY — 8 GREEN, 0 RED):_
+- Bankroll **$547.15** (app = ledger, drift $0 on the live export), profit
+  **+$33.38**, strategy Second Half Goals: **9W–8L–9V** since Nov 12, 2026;
+  bets max id 382; no open bets; ladder rung 3 (next stake $37.19 per the
+  playbook state on the export); dashboard export fresh, queue 9 = ledger 9.
+- **Dec 2 slate FINAL (15 games): 2 placed, 9 skipped, 4 aborted — day P&L
+  −$14.65.** Placed: bet 369 Trabzon (void/push, Over 2, final 2-0) and bet 370
+  Struga (lost −$14.65, final 1-0, FT→booked ~10 min via score + balance).
+  Correct skips (2H goal before the window): Jeonbuk, Falkirk, Aston Villa,
+  UPNFM. Our failures (first automatic nightly census,
+  `nightly_census_2026-12-02` in the goal hidden_files): Silivrispor +
+  Brezice window-starved in shared windows, Keciorengucu money-read abort
+  (self-heal landed that night), Cukaricki slip-stage abort (prefill;
+  trilogy + rest-stop wiring landed that night), Tychy nav-budget exhausted,
+  Sant Andreu + El Salvador W lost to the phone outage (phone off from
+  ~12:17 PM Calgary), New England + Bahia placement-budget aborts (fix
+  landed at the rest-stop). Census totals: 15 decided / 2 placed /
+  4 correct skips / 9 our failures.
+- **Dec 3 so far:** Chernihiv never arrived (two dying-window alerts,
+  absence-ladder retry, finalised skipped 5:29 AM Calgary, no money moved).
+  The absence-verdict defect it exposed was fixed and landed 6:49 AM Calgary
+  (see the status ledger; bench 27/27 patched). Al Shabab was declared
+  UNSTAGED at T-29 min (24 attempts, 22 failed) — the declaration is the
+  alarm working; its 9:53 AM window still camps. Omonia carries a stored
+  prediction of NO BET (12 pre-arrival failures).
+- **FT consolidation verification (owed from rest-stop 2): DONE Dec 3** —
+  the hash chain verifies clean (True, no breaks); Chernihiv produced an
+  `ft_gap_alarm` (no durable FT proof, 7:49 AM Calgary) rather than an
+  `ft_canonical` line — the alarm branch working as designed for a
+  never-arrived game. Phase B visit efficacy is still unproven live.
+- **Full Send data layer (first overseer run, Dec 3):** nightly census ran
+  (above); prediction grading for Dec 2 = **0 predictions exist** (the hook
+  landed Dec 3) — 0 graded, 0 surprise_miss; grading starts with today's
+  slate (3 stored predictions). Tomorrow-proofing ran over the Dec 3 card:
+  no landmines; tight chain Xamax → Jaen; all 10 first-seen; no league
+  recorded at intake for any game.
+- **Capture gate (Dec 3, last 24h):** 3.94% rejected-and-recaptured
+  (586/14,876), **zero unknown-exhaustions**; settle-churn band remains the
+  largest reject bucket. Still no PNG-row sharpness evidence, so the
+  100 → ~150 retune stays **deferred**.
+- **Stage times:** fattest stage remains place `place_tap` (median
+  8,690 ms, n=6, max 20,985 ms); brink stake entry median 6,023 ms. Dec 2
+  windows that completed a placement chain: 2 (bets 369, 370), both booked.
+- Pre-slate checklist Dec 3 9:35 AM: **READY — 8 GREEN, 0 YELLOW, 0 RED**
+  (one OOM kill today noted on the disk/memory line; memory guard state as
+  Dec 2).
 
 _As of Dec 2, 2026, ~9:35 AM Calgary — BETTING LIVE (Dec 2 slate in progress:
 7 of 15 games finalised, 8 pending, next window Cukaricki v Javor ~9:43 AM):_
@@ -889,3 +945,66 @@ running, finalized its windows, and protected the bankroll with zero Muse involv
 **Rule for every autonomy build:** it graduates from Muse cron → server-side only when it
 has run correctly under supervision first, and it always keeps the same safety gates it
 had as an overseer loop. Autonomy never removes a gate; it relocates it.
+
+---
+
+## 12. Preservation (added 2026-12-03 — the save/continuity programme)
+
+The project has died once (the Nov 30 reset). These are the standing saves, so no single death — Muse's, the server's, the phone's — takes the system with it.
+
+- **Drive folder "DI QUANTUM CORE"** holds the state letter, this manual, the programme map, OBITUARY.md, PAPER_SHEET.md, SAVE_HEALTH.md, and a BACKUPS subfolder (dated ledger .gz copies with verified hashes, state bundles, the slips archive, the phone-apps inventory, the phone-matching Executor APK).
+- **Nightly mirror:** goal cron `di-preservation-mirror` (daily 3:30 AM Calgary) refreshes the Drive folder, pulls fresh ledger copies (hash-verified before upload), writes a state bundle, and regenerates SAVE_HEALTH.md — ages of the four saves against their promises, RED on breach.
+- **Dead-man's switch:** goal cron `di-deadman-switch` (hourly, runs on the Muse side, outside the server) checks the dashboard data freshness + the ledger heartbeat age. It messages the main chat ONLY on sustained silence: heartbeat stale >90 min AND dashboard stale, on 2 consecutive checks. Its state file is `hidden_files/deadman_state.json`.
+- **Code versioning:** the bot code is mirrored into a git repo on the server at `/root/betbot/scratch/code_mirror/` (baseline commit `129e32bd83f15847e811d40638b9d6497667c68b`, "night of Dec 2–3, post reliability programme"; exclusions in its EXCLUSIONS.md; model pins in MODEL_MANIFEST.md). **Per-landing step (protocol addition):** after any landing, re-sync the mirror (rsync the package + units, same exclusions — the two `env.conf` drop-ins are committed REDACTED, names only) and commit with the landing's name + the new production hashes in the body. The repo has NO remote yet: creating the private repo `di-quantum-core` under GitHub account **Dannyyachtclub** is a flagged owner step (the saved browser sign-in keeps landing on the second account, DannyYachtClubYC — never create it there). Until the remote exists, the mirror lives on the server + the rebuild kit's verified payload.
+- **Rebuild kit:** `/root/betbot/scratch/rebuild_kit/` on the server — REBUILD.md (blank Ubuntu → betting-ready, env values by hand from the vault names), rebuild.sh (blank-server guard; stops at the env step for a human; never enables betbot), SNAPSHOT_AND_DRILL.md (Hetzner Backups/snapshot steps + the monthly cold-start drill — both PREPARED, NOT fired: they bill, and firing needs the owner's go), VERIFY.md (the kit's payload restored in scratch: 855/855 files byte-identical to production). Copies of the three docs sit in `hidden_files/preservation_*.md`.
+- **Scratch is load-bearing:** live timers/crons execute scripts out of `scratch/` trees (preload-text, disk-cleanup, the rest2 job scripts) and the code mirror + rebuild kit live there too. Never bulk-clean `scratch/`.
+- **Phone apps:** full Android source for Executor/Watchdog/Janitor lives on the server (`/root/s22p2-suite/s22stack/` + `/root/s22build*` trees) with the shared signing keystore in-tree; the phone runs Executor vc6 (`s22-executor/0.3.1`) = `/root/s22build-vc6`. The matching APK is archived in Drive BACKUPS and `hidden_files/phone_apks/`. Gap: no production Watchdog release APK exists as a file (only the smoke APK; the production build was hosted on the betbot-dashboard-data repo). Full inventory: `hidden_files/preservation_w4_phone_apps.md`.
+- **Hygiene flag (open):** the live drop-ins `betbot.service.d/env.conf` and `betbot-dashboard-live.service.d/env.conf` hold the `DASHBOARD_GITHUB_TOKEN` value inline (name only here — the value stays in place). The code mirror carries those files redacted. Moving the value into the .env/vault pattern is production-config work for a normal landing, not a preservation task.
+
+### Secrets inventory — names only, never values
+
+**Rule:** a secret's *name* may be written down; its *value* may never be printed, copied out of its home, or put in any repo, chat, log, or document. If a value is ever needed, use it in place, through the approved connection, and leave it where it lives.
+
+#### Server secrets file: `/root/betbot/.env` (on ubuntu-8gb-hel1-1 only)
+
+Verified December 3, 2026 — the file holds exactly three keys:
+
+| Key name | What it is for | Where the value lives |
+|---|---|---|
+| `BETBOT_DISCORD_TOKEN` | betbot's Discord bot token — connects to the server "Danny & Imran's Bot" (#signals, #status, #logs, #reports) | Only in `/root/betbot/.env` on the server |
+| `DROIDLINE_TOKEN` | Token for the droidline phone bridge (`droidline-serve` ↔ the phone's Executor app) | Only in `/root/betbot/.env` on the server |
+| `DROIDLINE_PORT` | Port the droidline bridge listens on (a config value carried in the same file, listed for completeness) | Only in `/root/betbot/.env` on the server |
+
+There are no other `.env` files under `/root/betbot` (checked to depth 2, December 3, 2026). Channel IDs are **not** in `.env` — they live in `/root/betbot/discord_channels.json` on the server. Other env-bearing files by name: `/root/s22shadow/bridge.env` (`S22_TOKEN`), the systemd drop-ins (`DASHBOARD_GITHUB_TOKEN` — see the hygiene flag above). Reading Discord with the bot token requires the `DiscordBot (betbot, 2.0)` User-Agent header or Discord returns 403; server-side reads work, reads from the Muse VM do not.
+
+#### SSH and deploy keys — this VM (`~/.ssh/`)
+
+| Key name (private / public pair) | What it opens |
+|---|---|
+| `betbot_dash_deploy` / `betbot_dash_deploy.pub` | Deploy key **"betbot-dash-push"** — write access to GitHub repo `betbot-dashboard` (Dannyyachtclub), used over ssh.github.com:443 via `hidden_files/ghconnect.py` |
+| `id_ed25519` / `id_ed25519.pub` | This VM's default SSH key pair — root key login to the server over the Tailscale proxy (port 3130), via `hidden_files/ssh_ts.py` |
+
+Also present in the same folder but belonging to **other projects** (do not use them for DI work): `slip_live_deploy`, `slip_backups_deploy`, `slip_system_deploy` (all SLIP SELECT).
+
+#### SSH keys — on the server (`/root/.ssh/`)
+
+| Name | What it is |
+|---|---|
+| `authorized_keys` (plus an `authorized-keys` copy) | The public keys allowed to log in as root — the VM's `id_ed25519.pub` must be listed here for the recovery path to work |
+| `obsidian_deploy` / `obsidian_deploy.pub` | Deploy key pair belonging to the **Obsidian Desk** project, kept on this shared server — not a DI key |
+| `config_obsidian` | SSH config for that other project's deploy path — not DI |
+| `known_hosts` / `known_hosts.old` | Known-hosts records, not secrets |
+
+The server holds **no DI GitHub deploy key of its own** for the dashboard: the exporter pushes to `betbot-dashboard-data`, overseer pushes to `betbot-dashboard` go from this VM with `betbot_dash_deploy`, and ledger backups are pushed by the `betbot-ledger-backup` timer (daily 10:30 AM UTC) to the private repo `di-quantum-core-backups`.
+
+#### Accounts (names only — no passwords recorded anywhere in the manual)
+
+- **Hetzner** — project "Danny & Imrans bet Bot"
+- **GitHub** — account Dannyyachtclub (repos: betbot-dashboard, betbot-dashboard-data, di-quantum-core-backups)
+- **Discord** — server "Danny & Imran's Bot"
+- **Tailscale** — one tailnet: ubuntu-8gb-hel1-1, galaxy-s22, yachtclub-box, muse
+- **Bet365** — one account, on the Samsung S22 only
+
+### Slips archive (preservation cadence)
+
+Once a month, archive the month's slips from the Discord server "Danny & Imran's Bot" (#signals) — the raw posts exactly as Alpha Goal posted them, with original timestamps — into the Drive "DI QUANTUM CORE" folder's `BACKUPS` subfolder, one file per month. The slips are the one input the system cannot recreate: the ledger records what betbot *did* with a slip, but if Discord history were ever lost, the original picks, wording, and posted times would be gone with it, and every later audit starts from that raw text. The archive is a preservation copy only: it never feeds the live queue and is never edited after saving; a missed month is back-filled, never skipped. **Working method (proven 2026-12-03):** server-side Discord API reads with the bot token (the VM-side read is refused); the first archive (Oct 29 – Dec 3: 99 channel messages + the full ledger signal record) is `hidden_files/slips_archive_2026-12-03.md` + its raw JSON companion, both already in Drive BACKUPS.
