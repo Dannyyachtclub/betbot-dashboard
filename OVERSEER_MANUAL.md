@@ -2,7 +2,14 @@
 
 **For the next AI overseer of this system. Read this first, in full, before touching anything.**
 This file lives in the `betbot-dashboard` repo (Dannyyachtclub) so it survives a Muse reset.
-Last updated: Dec 2, 2026, ~9:35 AM Calgary time, by the daily overseer: the
+Last updated: Dec 2, 2026, ~9:35 PM Calgary time, by the main chat (rest-stop 2,
+"implement the rest"): the FT-consolidation writer, the second-look gate wired
+real, the R6/R7/R16/R17/R18/R21/R23/R26 wirings, and all ten Round 32 landing
+packages landed and verified in one staging-first window (books $547.15,
+9W-8L-9V; post-landing brink dry_run_complete); the float sweep was REVERSED by
+the user (no sweep — do not re-propose); the bridge-session heal (manual
+s22shadow-bridge restart) is recorded. Prior update: Dec 2, 2026, ~9:35 AM, by
+the daily overseer: the
 Dec 2 slate morning tally (bet 369 push, bet 370 lost, bankroll $547.15), the
 bet 369 settlement-starvation escalation, the open_bet_read zero-stamp root
 cause, the stale placed_pending rows proven booked, and the vision-model OOM /
@@ -642,8 +649,9 @@ _As of Dec 2, 2026, ~9:35 AM Calgary — BETTING LIVE (Dec 2 slate in progress:
   bench 18/18; corpus 5,292 frames: base picked the integer 3,395 times, patched 0.
   Tonight's three evening games ran the new rule. **The loss brake stays OFF**
   (user reversed it on the voice call: "we gotta keep playing the ladder").
-  Float policy decided: keep $400 in Bet365, sweep $147.15 out — the sweep is the
-  USER's own tap in the app; remind him after the rest-stop.
+  Float policy: decided, then REVERSED by the user at 8:47 PM — no sweep; the
+  full bankroll stays in Bet365 and the ladder continues at rung 3. Do not
+  re-remind or re-propose.
 - **Placement-budget defect (convicted Dec 2 evening):** New England + Bahia both
   died `aborted:placement_budget` — the drives were born with ~5s budgets because
   the budget is computed against the un-extended wall close even when
@@ -681,7 +689,8 @@ _As of Dec 2, 2026, ~9:35 AM Calgary — BETTING LIVE (Dec 2 slate in progress:
   bet-198 book_correction event now mirrored into ledger_events.jsonl as a
   late-entered line (it always existed in the DB events table, id 134505);
   orphan attempt rows 376–380 all verified already-final (aborted), no money moved.
-- **HELD, honestly (built-not-landed):** big-rung second-look gate — module
+- **HELD at that rest-stop (all built + landed hours later in rest-stop 2 —
+  see the next section; residuals named there):** big-rung second-look gate — module
   landed (second_look.py, bench 16/16) but the runner wiring (evidence collector
   + arrival hook + resume path) was never built; R8-21 FT-consolidation writer —
   no production writer exists in any scratch tree (highest-leverage build;
@@ -695,6 +704,158 @@ _As of Dec 2, 2026, ~9:35 AM Calgary — BETTING LIVE (Dec 2 slate in progress:
   1:13 PM, Lyngby 2:13 PM, Xamax 2:43 PM, Jaen 3:13 PM, Rubio Nu 5:13 PM,
   Aurora 7:13 PM. No window overlaps; the Lyngby→Xamax→Jaen chain has only
   10-minute turnarounds. All 10 fixtures are first-seen (no ghost history).
+
+### Dec 2 (late evening) — REST-STOP 2: "implement the rest" (user order ~8:47 PM; all verified; books $547.15, 9W-8L-9V throughout)
+
+- **Method:** seven build workstreams in scratch (`rest2_w1_ft` …
+  `rest2_w7_r32b`), then ONE staging overlay (`scratch/rest2_staging`) — every
+  patch anchor-asserted onto the stacked tree, 84/84 package imports clean, the
+  second-look module bench 16/16 against the staged tree — then a single
+  stopped window (fix_started 2026-12-03T03:06:55Z; fix_landed + resumed
+  03:07:25Z). Full pre-landing backup: `scratch/rest2_2026-12-03_backup/`.
+  Checklist after: **0 RED**. Post-landing brink rehearsal on the final tree:
+  **dry_run_complete** (Toluca v Cruz Azul, live Liga MX semifinal — line
+  established, $37.19 stake typed and read back, money check ok, place_taps 0,
+  slip cleared, balance $547.15 → $547.15). Final production hashes (sha256
+  prefixes): runner `98e8c38c`, smart `ab435278`, flow `d7f8373f`, settle_fast
+  `91ea44c9`, live_outcome `b44c0f76`, ghost_camp `918c8c7e`, vision_tap
+  `31eae845`, health `bf50c0dc`, keepalive `718838d4`, dashboard_export
+  `fe13c18e`, dashboard_live `202b370a`. **The loss brake stays OFF** (module
+  inert, imported by nothing). Float: user REVERSED the sweep — full $547.15
+  stays in Bet365, ladder at rung 3; do not re-propose.
+- **FT-consolidation writer (R8-21) LANDED:** `ft_consolidator.py` runs in the
+  runner housekeeping right after the ghost pass and consolidates ALL slate
+  games (precedence: bets → live_outcome finals → ghost → settled-slip events →
+  backfill → its own visit). One bounded FT visit per pass under Phase B v1.2
+  terms, budgets shared via the ghost store; the `ghost_phase_b.disabled` flag
+  stops its visits too. Canonical records are hash-chained
+  (`ft_consolidation_chain.jsonl`); per-slate `ft_slate_coverage` events
+  (slate = UTC kickoff date, so a Calgary evening slate splits across UTC
+  buckets). Fold-ins live: R12-15 stoppage-time parser, R19-2 goal-minutes
+  (also stamped at source in `live_outcome._final_record`), R19-5 gap alarms.
+  Ghost snapshots now carry `clock_raw`. Backup set extended: the nightly
+  backup now also gzips `ghost_canonical.jsonl` + `ft_consolidation_chain.jsonl`.
+  **VERIFICATION OWED (~13:00 UTC Dec 3):** a `ft_canonical` line for
+  FC Chernihiv v Inhulets in `ghost_canonical.jsonl` (or an `ft_gap_alarm` if
+  still unproven at FT-due+60 min), the chain verifies
+  (`hashchain.verify('/root/betbot/ft_consolidation_chain.jsonl')`), and an
+  `ft_slate_coverage` line for 2026-12-03 exists. Historical note: Dec 1–2 FT
+  proof is 3/30 and the other 27 finals are unrecoverable — registry #1's
+  Dec 9 judgement reads low for those slates no matter what; clean accrual
+  starts with the Dec 3 slate. Caveat: all 3 real Phase B visits to date
+  returned `not_found` — visit efficacy is unproven live; the coverage
+  accounting shows it honestly.
+- **Big-rung second-look gate is REAL:** `second_look_collect.py` (5 checks
+  from live sources, fail-closed) + `second_look_gate.py`, hooked in the
+  runner BEFORE the bet-row mint. Dormant below rung 4; once per arrival;
+  all-green posts the pass line; any red appends a `paused` entry + a [PAUSED]
+  #status post naming each red check; an arrival that expires while paused
+  finalises `skipped:second-look`. **RESUME PATH:** the user gives the
+  go-ahead in the overseer chat; the overseer writes
+  `{"arrival_key": "<key from the second_look_paused ledger event>"}` to
+  `/root/betbot/second_look_goahead.json` (consumed on use) or logs a
+  `second_look_goahead` ledger event. Battery level is unobservable from
+  every bridge/health source (collector reports None; unreported = report-only
+  in the module's frozen handling; one-function fix if a source appears).
+  A forced rung-4 evaluation on Dec-2 evidence returns PAUSED (phone +
+  brain checks red) — the gate working as designed.
+- **R6/R7 landed:** booking_basis stamp + gate inside `apply_settlement`
+  (all 5 call sites; unstamped booking is structurally impossible; omitted
+  basis → conservative REFUSE; a scoreless booking with no witness channel
+  defers until finality is due, then books with a score OWED — the bet-369
+  protection); `score_owed.py` queue repaired by the runner via
+  `live_outcome._score_catchup` (300 s throttle, window-guard deferral, one
+  escalation at 30 min); watch_diag emit live (Trabzon-era state fires it;
+  a successful stamp emits zero); taken-minute stamped at the two Bet Ref
+  confirmation sites (forward-only — historical exact reconstruction was
+  0/26); `tail_recorder.py` stamps 67/71/75/80/85 + FT from existing reads —
+  **consolidation-only (visit=None)**; its piggyback-visit half is HELD
+  (blocker: the ghost Phase-B visit callable must be restructured into the
+  hook point — a follow-up build, neither rest-stop scoped it).
+- **R16/R17 + older queue landed:** outcome-ledger job (reproduces the
+  baseline: 62 clusters / 202 games), optimiser shadow card + rehearsal pack
+  generator (shadow only — never consumed by the live path), foreground
+  sensor (hash-chained `foreground_observations.jsonl`, fed by keepalive's
+  existing read — zero new phone calls; baseline recount: launcher episodes
+  6 / 5 / 11 per day Nov 30–Dec 2, Dec 2 launcher-majority 7-of-11 — the
+  manifest's "6.0 avg, Dec 2 = 8" does NOT reproduce), park at-risk
+  declarations in the runner (Falkirk + Cukaricki declare; 82 clean verifies,
+  0 false positives), dashboard display lines (Dec 2 full-day recounts:
+  Optimove 21 — the manifest's 16 was part-day — channel_down 118, rejects
+  4.36%), stage-budget emit at `signal_finalized`, camp-budget precedence
+  (P1 placement authority absolute — `camp_budget` may only ever act through
+  `camp_precedence.govern()`), push-risk guard re-anchored onto the new
+  line-rule cascade (a synthetic integer pick fires
+  `line_rule_bypass_alarm`; it never blocks). Jobs installed as root crons
+  **verbatim from `scratch/rest2_w4_r16r17/jobs/cron_lines.txt`** (they run
+  from that scratch tree — do not clean it): outcome ledger 09:40 UTC daily,
+  slate shadow + rehearsal pack 02:45 UTC daily, staking-evidence hourly
+  :15 (first firing verified: settled=26, mc_due=False — the Monte Carlo
+  hook fires only per +10 settled, first at 36; its sim is simplified and
+  does NOT reproduce R14's rung sensitivity — extract `build_r14.simulate()`
+  into an importable module before that firing matters; `staking_evidence.py`
+  remains a design/contract module — per-book rows unbuilt rather than faked).
+- **R18/R21/R23/R26 landed:** score-node watch in the camp poll (shadow —
+  raises candidates only, never acts; mirrors live_outcome's stands-standard
+  constant-for-constant), instrumentation stamps (`score_change_seen_at`,
+  `whistle_seen_at`, VL-ground durations; event-only), slip-persistence fix
+  (20b root cause: `_freeze_slip_identity` fired only on unreadable/mismatch —
+  matching slips persisted nothing; now they persist), pre-veto shadow
+  (62/62 recorded grounds flagged, 0 false flags), 20d/20e shadows carrying
+  their limit verbatim ("the identity claim is UNVERIFIED (n=0)"),
+  `playbook_state.py` extracted (the dashboard reads PLAY / rung 3 / $37.19
+  from it; the bankroll series behind it is an approximation — named in the
+  module), `restriction_halt.py` + the vision_tap scan (9/9 injections;
+  S1/S2/S4/S5 confirm, S3 lands AMBIGUOUS on the safe side; defect lookalikes
+  — money-unreadable / not-offered / nav-death — never halt; the
+  service-stop/#status motion is an overseer-layer act, S4/S5 have no
+  production caller yet, S3's persistence supplier does not exist),
+  account-health + accrual dashboard lines (display only; "Restriction
+  signals: None" is never omitted). **HELD: the 20h latency circuit-breaker**
+  — no R18-16 registry entry exists; missing parameters are the per-camp
+  budget value, the breach action, and the reset scope. Nothing was invented.
+- **R32 packages 1–10 landed:** scroll-step instrumentation (surface +
+  new_rows per step; NO swipe geometry or pacing change — the
+  calibrated-swipe design stays unlanded by design), suspension_watch
+  (frame-diffing on already-captured frames; its feed sits in the runner
+  housekeeping right after the ghost pass, feeds only NEW ghost_read lines —
+  watermark starts at end-of-file, so no historical replay — events →
+  `/root/betbot/suspension_events.jsonl`; zero new phone actions), HT census
+  at the HT park (read-only; instant-yield proven on the Falkirk replay),
+  2H shadow-book capture at the stamp grid (extends half_shadow's seam,
+  never duplicates its named line), ghost polling widened for the 71′ stamp
+  + HT stats capture (shots/SOT at the HT park from the held tree; honest
+  nulls when the strip is not visible), app-version read + tripwire
+  (**wired but DORMANT**: the production backend is droidline and
+  `adb devices` shows no attached device — the assumed passthrough does not
+  exist; the read returns null and the tripwire stays silent per spec until
+  a phone-side adb passthrough/tcpip setup exists — activation held on that
+  blocker), live-frame exporter (WebP, push-on-change, staleness bands, via
+  the dashboard sidecar), DYING-WINDOW alarms (Trigger A: ≥80% of the nav
+  purse spent with no arrival; Trigger B: link down ≥5 min inside a
+  runway/window; #status fast path + `dying_window_alert` ledger event;
+  dedupe + STILL STUCK escalation + recovery; the health watchdog's generic
+  post is suppressed only for an outage Trigger B already handled with
+  context), degraded parser ARMED as the intake fallback (engages only on
+  brain TRANSPORT failures — unparseable failures keep the dead-letter path;
+  103/103 through the wired seam; the brain's Nov-28 mis-dated duplicates
+  are NOT reproduced; engagement is loud: ledger event + #status/#logs),
+  tradability forecast in the nightly pre-mortem (module
+  `/root/betbot/tradability_forecast.py`, local copy in the goal's
+  hidden_files; the di-daily-overseer cron carries the standing step 2g;
+  Dec 3 slate: 10 fixtures, 0 NEVER flags, all no-history coverage).
+- **Phone bridge session (Dec 2, late evening):** the bridge session dropped
+  at 8:41 PM Calgary (watchdog `down_since` 2026-12-03T02:41:42Z; heartbeats
+  never stopped, dumps still worked). The janitor's cure is version-gated
+  off (`heal_target_unsupported_janitor`, needs 0.8.0), so the heal was a
+  manual `s22shadow-bridge` restart by the overseer — the Executor
+  re-registered `executor_online` within the minute and the phone component
+  returned ok. If the phone component reads "bridge session down" with fresh
+  heartbeats, check the last `executor_online` in
+  `/root/s22shadow/bridge_events.jsonl` before believing the phone is dead;
+  a bridge restart is the known heal while the janitor gate stands. This
+  outage began ~25 minutes BEFORE the rest-stop 2 window — not a landing
+  regression.
 
 ## 11. Autonomy roadmap — running without Muse (the end goal)
 
