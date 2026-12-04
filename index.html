@@ -2037,7 +2037,7 @@ function applyPayload(p){
   SETTLED_GAMES=p.settled_games;
   if(s0){
     if(typeof s0.pnl_today==='number') TODAY_PNL=s0.pnl_today;
-    if(typeof s0.ladder_rung==='number') CUR_RUNG=s0.ladder_rung;
+    if(typeof s0.ladder_rung_state==='number') CUR_RUNG=s0.ladder_rung_state; else if(typeof s0.ladder_rung==='number') CUR_RUNG=s0.ladder_rung;
     if(typeof s0.win_rate==='number' && (s0.wins||0)+(s0.losses||0)>0) WR=s0.win_rate<=1? s0.win_rate*100 : s0.win_rate;
     if(typeof s0.current_streak==='number') STREAK=s0.current_streak;
     if(typeof s0.best_win_streak==='number') BEST_STREAK=s0.best_win_streak;
@@ -2067,7 +2067,7 @@ function applyPayload(p){
       if(typeof ps.voids==='number') s.voids=ps.voids;
       if(ps.start_date) s.start_date=ps.start_date;
       if(typeof ps.days_running==='number') s.days_running=ps.days_running;
-      if(typeof ps.ladder_rung==='number') s.rung=ps.ladder_rung;
+      if(typeof ps.ladder_rung_state==='number') s.rung=ps.ladder_rung_state; else if(typeof ps.ladder_rung==='number') s.rung=ps.ladder_rung;
       if(Array.isArray(ps.equity)) s.spark=ps.equity.length>=2? ps.equity.slice() : null; /* empty equity = no curve — never keep the demo sparkline */
     });
     renderStratCards();
@@ -2878,7 +2878,7 @@ window.__liveTerminal=function(p){
   termLine('live feed connected · demo:false · exported '+liveEventTime(p.exported_at||p.generated_at||''));
   termLine('ledger loaded · '+BETS.length+' settled bets · profit_total '+fmtM(typeof p.profit_total==='number'?p.profit_total:0)+' · bankroll '+fmtM(typeof p.bankroll==='number'?p.bankroll:0));
   termLine('sealed picks today · '+((p.sealed_picks||[]).length)+' · open bets · '+((p.open_bets||[]).length));
-  termLine('events in feed · '+LIVE_EVENT_COUNT+' · strategy '+(s0.display_name||s0.name||'second-half goals')+' · rung '+(s0.ladder_rung||CUR_RUNG)+' of 6');
+  termLine('events in feed · '+LIVE_EVENT_COUNT+' · strategy '+(s0.display_name||s0.name||'second-half goals')+' · rung '+((typeof s0.ladder_rung_state==='number'?s0.ladder_rung_state:s0.ladder_rung)||CUR_RUNG)+' of 6');
   termLine('discord bridge OK · #signals listening · exporter pushing every 60s');
 };
 
@@ -3722,8 +3722,9 @@ function renderQueueUpgrade(p){
         else
           chips.push('<span class="sys-chip">IN THE APP, NOT YET IN THE BOOKS <b>'+(p.balance_drift.amount>0?'+':'-')+'$'+Math.abs(p.balance_drift.amount).toFixed(2)+'</b></span>');
       }
-      if(ss.ladder_rung!==null&&ss.ladder_rung!==undefined)
-        chips.push('<span class="sys-chip">LADDER <b>RUNG '+ss.ladder_rung+'</b>'+((typeof planStakes!=='undefined'&&planStakes(activePlan(),planPot(activePlan()))[ss.ladder_rung-1])?' \u00b7 stake $'+planStakes(activePlan(),planPot(activePlan()))[ss.ladder_rung-1].toFixed(2)+' \u00b7 '+activePlan().label.toUpperCase():'')+'</span>');
+      var _lrung=(p.strategies&&p.strategies[0]&&typeof p.strategies[0].ladder_rung_state==='number')?p.strategies[0].ladder_rung_state:ss.ladder_rung;
+      if(_lrung!==null&&_lrung!==undefined)
+        chips.push('<span class="sys-chip">LADDER <b>RUNG '+_lrung+'</b>'+((typeof planStakes!=='undefined'&&planStakes(activePlan(),planPot(activePlan()))[_lrung-1])?' \u00b7 stake $'+planStakes(activePlan(),planPot(activePlan()))[_lrung-1].toFixed(2)+' \u00b7 '+activePlan().label.toUpperCase():'')+'</span>');
       chips.push('<span class="sys-chip ok">SELF-FIXES TODAY <b>'+(ss.heals_today===null||ss.heals_today===undefined?'\u2014':ss.heals_today)+'</b></span>');
       if(ss.services){
         Object.keys(SVC_LABEL).forEach(function(k){
@@ -5924,7 +5925,7 @@ function bannerScoreHTML(seg, totalText, clockText, windowLive, force){
       document.getElementById('imranPots').innerHTML=jar(pot,'POT IN PLAY')+jar(other,'POT RESTING');
     }
     // stake staircase, Plan B rungs
-    var rungs=[9.52,14.65,37.19,94.41,123.10], cur=hn.ladder_rung||1;
+    var rungs=planStakes(activePlan(),planPot(activePlan())), cur=(typeof st0.ladder_rung_state==='number'?st0.ladder_rung_state:(typeof st0.ladder_rung==='number'?st0.ladder_rung:(hn.ladder_rung||1)));
     document.getElementById('imranStairs').innerHTML='<div style="font-size:12px;color:var(--faint)">STAKE STAIRS</div><div style="display:flex;align-items:flex-end;gap:6px">'+rungs.map(function(r,i){ var here=(i+1)===cur; return '<div style="text-align:center"><div style="width:52px;height:'+(18+i*14)+'px;border-radius:6px 6px 0 0;background:'+(here?'#d29922':'rgba(127,127,127,.35)')+'"></div><div style="font-size:11px;padding-top:3px">$'+r.toFixed(2)+(here?'<br><b>YOU ARE HERE</b>':'')+'</div></div>'; }).join('')+'</div>';
     // READINESS traffic light
     var verdict = probs>0? 'NOT READY' : 'READY';
