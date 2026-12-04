@@ -2,7 +2,14 @@
 
 **For the next AI overseer of this system. Read this first, in full, before touching anything.**
 This file lives in the `betbot-dashboard` repo (Dannyyachtclub) so it survives a Muse reset.
-Last updated: Dec 3, 2026, ~9:35 AM Calgary time, by the daily overseer: the
+Last updated: Dec 4, 2026, ~9:35 AM Calgary time, by the daily overseer: the
+Dec 3 slate FINAL tally (10 decided: 1 placed, 2 correct skips, 7 our failures;
+day P&L −$37.19; books $509.96 at day end, 9W–9L–9V), the Dec 3 nightly census
++ prediction grading (4 surprise_miss, all already named and fixed that night),
+the Dec 4 slate recovery and morning (ladder reset to rung 1, bet 396 lost,
+bet 400 open, books $491.36 with the $11.12 stake out), and the Dec 4
+pre-mortem + tradability forecast + proofing now on file. Prior update:
+Dec 3, 2026, ~9:35 AM Calgary time, by the daily overseer: the
 Dec 2 slate FINAL tally (15 decided: 2 placed, 4 correct skips, 9 our failures;
 day P&L −$14.65; books $547.15, 9W-8L-9V), the first automatic nightly census
 (nightly_census_2026-12-02 in the goal hidden_files), the FT-consolidation
@@ -269,13 +276,46 @@ Proof it works (Dec 1, 2026): Bucaramanga v Deportivo Cali rehearsed to
 
 ## 10. Current state snapshot
 
-_As of Dec 3, 2026, ~9:35 AM Calgary — BETTING LIVE (Dec 3 slate in progress:
-Chernihiv finalised skipped, 9 pending, next window Al Shabab 9:53 AM;
-pre-slate checklist READY — 8 GREEN, 0 RED):_
-- Bankroll **$547.15** (app = ledger, drift $0 on the live export), profit
-  **+$33.38**, strategy Second Half Goals: **9W–8L–9V** since Nov 12, 2026;
-  bets max id 382; no open bets; ladder rung 3 (next stake $37.19 per the
-  playbook state on the export); dashboard export fresh, queue 9 = ledger 9.
+_As of Dec 4, 2026, ~9:35 AM Calgary — BETTING LIVE (Dec 4 slate in progress:
+18 pending, bet 400 East Bengal open; pre-slate checklist READY WITH
+WARNINGS — 7 GREEN, 1 YELLOW, 0 RED):_
+- Bankroll **$491.36** (app = ledger, drift $0 on the live export — the
+  $11.12 East Bengal stake is out and the books already reflect it), profit
+  **−$11.29** on the export tally, strategy Second Half Goals:
+  **9W–10L–9V** since Nov 12, 2026 (bet 396 Odisha lost Dec 4 added the
+  10th loss); bets max id 400; one open bet (400 East Bengal, $11.12 @ 1.65
+  Over 1.75, rung 2); ladder was reset to rung 1 by owner directive at
+  1:06 AM Calgary Dec 4 and now stands at rung 2 after Odisha's loss;
+  dashboard export fresh (9:39 AM), queue 18 pending per the checklist.
+- **Dec 3 slate FINAL (10 games): 1 placed, 2 correct skips, 7 our
+  failures — day P&L −$37.19.** Placed: bet 389 Omonia (lost −$37.19,
+  Over 0.75, final 0-0, booked ~10 min after FT via the bot's own record;
+  final_score 0-0 written by the catch-up pass). Correct skips (2H goal
+  before the window): Jaen, Rubio Nu. Our failures (nightly census,
+  `nightly_census_2026-12-03` in the goal hidden_files): Chernihiv +
+  Hapoel + Lyngby window-starved (Hapoel/Lyngby under the rung-4
+  second-look pause — the gate was PERMANENTLY DISABLED that afternoon),
+  Al Shabab window_missed (closed-verdict shape; no-final-verdict fix),
+  Termalica tracker-clock miss (tracker-anchored window hold landed),
+  Xamax section never established (fix landed that night), Aurora
+  price-read abort (fix landed Dec 4, 1:42 AM Calgary). Five fixes landed
+  Dec 3 in total. Prediction grading for Dec 3: 4 surprise_miss (Al
+  Shabab, Termalica, Hapoel, Xamax — all already named/fixed), 2
+  correct_miss, 2 false_alarm, 1 surprise_place (Omonia).
+- **Dec 4 so far:** the 32-pick slate was dropped at intake (split slip),
+  recovered 12:12 AM with the reassembly fix landed; 5 games were
+  planner-starved at intake. FC Tokyo missed (arrival defect), Syunik
+  missed (prefill clearer failed its first live test + final-tap price
+  read took the neighbouring line's price; price-read fix landed in the
+  owner-directed 7:05 AM stop, morning-fixes package with it), bet 396
+  Odisha lost −$7.48, Neom/Al Khaleej/Ironi Modiin correct goal-first
+  skips, Hapoel Kfar Saba + M. Herzliya window_missed in the shared
+  7:00 AM cluster, bet 400 East Bengal placed clean (price-read fix's
+  first live test passed). Server /tmp holds 3.3 GB of other-project
+  scratch (RAM) and brain_starvation_risk warnings are firing; DI health
+  still all-ok — flagged, not a DI defect. The 35 OOM kills today on the
+  checklist line are the Obsidian git-push loop, already handled (see
+  git_oom_loop_response_2026-12-04 in the goal hidden_files).
 - **Dec 2 slate FINAL (15 games): 2 placed, 9 skipped, 4 aborted — day P&L
   −$14.65.** Placed: bet 369 Trabzon (void/push, Over 2, final 2-0) and bet 370
   Struga (lost −$14.65, final 1-0, FT→booked ~10 min via score + balance).
