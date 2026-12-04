@@ -913,6 +913,68 @@ _As of Dec 2, 2026, ~9:35 AM Calgary — BETTING LIVE (Dec 2 slate in progress:
   outage began ~25 minutes BEFORE the rest-stop 2 window — not a landing
   regression.
 
+### Dec 3 — FULL SEND: the 23-item placement-completeness programme (user order ~1:46 AM "do it all full send"; all landed in gaps/rest-stop under the protocol; books $547.15 → $509.96, the only movement bet 389 below)
+
+  Mandate reminder: placement completeness only — a playable game ends with
+  money on a slip. Proving the picks earn is NOT the job (user ruling
+  2026-12-02). Loss brake stays OFF. Tracker + full report:
+  `hidden_files/full_send_23_programme.md` + `full_send_23_report.md`.
+
+  WAVE A (before the windows, read-only): witnessing pass over all 10 Dec 3
+  fixtures — passports in `/root/betbot/fixture_passports/`. CLEAN ×3
+  (Omonia, Termalica, Jaen), WATCH ×7, LANDMINE ×0. The enemy is name
+  expansion (8/9 witnessed fixtures listed under longer names — Xamax =
+  Neuchatel Xamax) and sighted-but-not-arrived search (6/9), not absence.
+  Stake placeability for the rung-3 $37.19 proven slate-level.
+
+  LANDED + VERIFIED: #10 S1 (retry remaining-window on the match clock —
+  exactly one hunk; F1 dying-window horizon HELD for a deliberate decision);
+  #11 anchor memory wired (REFUSE_FAST at section-lost); #7+#8 league atlas
+  (66 files + reader; Dec 3 fixtures return UNKNOWN + generic plan — no
+  league key was stored on their signals, the reader does not guess);
+  #9 PF-1 stage-proof at camp establish + PF-2 module (PF-3/PF-4 stay
+  DESIGNED-NOT-LANDED, conflicts C1–C5); #3 miss ledger (hooks at 5
+  finalisation sites, backfilled 36 records, hash chain; wrote 10 live
+  records on day one) + #1 prediction (29 live predictions day one) +
+  #19/#21 wired into di-daily-overseer step 2h + #20 defect packets
+  (SEMI-AUTOMATIC: evidence-freezing only, builder dispatch is a main-chat
+  act); #4 one-more-look LIVE (record-only; ran 5 live looks day one);
+  #2 shadow camp landed with SHADOW_CAMP_ENABLED=False (config.py line 142
+  — its driver adapter is a None-source stub and the eligible-list needs a
+  recency filter before ANY arming); #12 heals-watcher.service armed for
+  exactly two heals (droidline dump-wedge last rung, dashboard exporter)
+  behind the guard engine — the manual list stays manual, battery death is
+  never healed by design; #15 W3 Open Bets capture landed in
+  wait_settlement + the triple-proof gate in SHADOW (27 verdicts day one,
+  all FREEZE-insufficient on the historical record — W3 was never captured
+  historically; the gate never blocks); #23 backup set extended (code tree,
+  model list, miss-ledger companions — verified live in the Dec 3 10:30 UTC
+  backup); Wave C server side: #13 bridge road-labelling + #14 heartbeat
+  ingestion (absent fields = today's behaviour) + #18 verdict hook in the
+  runner with VERDICT_FEED_ENABLED=False.
+
+  FLAGGED, awaiting the user: #13 relay install on yachtclub-box + Executor
+  bridge-address change (single-address relay-first would make his computer
+  the single point of failure; whether the Executor supports two addresses
+  is not server-verifiable); #14 Executor app update (spec at
+  scratch/fullsend_wc/heartbeat/EXECUTOR_APP_SPEC.md); arming #18 or #2;
+  #22 chaos-night cron (proposed line only — never created).
+
+  DEC 3 SLATE (the judge): 1 placed of 10. Bet 389 Omonia $37.19, Over 0.75,
+  final 0-0, LOST −$37.19 → bankroll $509.96, record 9W-9L-9V, ladder now at
+  rung 4 ($94.41 attempts 390+ aborted, no money moved). Chernihiv
+  skipped:window_starved (standing not_offered verdict), Al Shabab
+  expired:window_missed with camp_polls=0, Termalica skipped:clock stale,
+  Hapoel TA + Lyngby skipped:window_starved, Xamax skipped (section never
+  established), Jaen + Rubio Nu correct goal-before-window skips, Aurora
+  aborted:odds_below_floor — AND one-more-look FLIPPED Aurora to
+  bettable_was_missed (record proves Over T+0.75 @ 1.65 at minute 67
+  in-window; packet frozen at /root/betbot/defect_packets/Aurora_*; no
+  builder dispatched — that dispatch is a main-chat act). Open diagnostic:
+  open_bets_witness count is 0 — bet 389 settled without the W3 capture
+  firing; needs one diagnostic pass before #15's shadow verdicts mean
+  anything.
+
 ## 11. Autonomy roadmap — running without Muse (the end goal)
 
 The user’s end state: **the system runs entirely on its own** — server + phone — with no
