@@ -5877,9 +5877,14 @@ function bannerScoreHTML(seg, totalText, clockText, windowLive, force){
     function lcLine(g){
       var lc=g.live_camp; if(!lc) return '';
       var active=['staging','watching','in_window','goal_before_window'].indexOf(lc.state)>=0;
-      var age='no read yet';
+      var age='no read yet'; var staleTag='';
       if(lc.read_at_utc){ var rs=Math.max(0,Math.round((Date.now()-Date.parse(lc.read_at_utc))/1000));
-        age='read '+(rs<90? rs+'s ago' : Math.round(rs/60)+'m ago')+' · '+String(lc.read_at_utc).slice(11,19)+' UTC'; }
+        age='read '+(rs<90? rs+'s ago' : Math.round(rs/60)+'m ago')+' · '+String(lc.read_at_utc).slice(11,19)+' UTC';
+        // FRESHNESS (2026-12-04): past the owner's 5-minute line a
+        // read is labelled STALE with its age -- never dressed as
+        // live. The exporter stamps read_stale/read_age_s; the
+        // client-side age is the fallback for older payloads.
+        if(lc.read_stale===true || rs>300){ staleTag=' <span class="stale-tag">STALE READ \u00b7 '+Math.round(rs/60)+'m OLD</span>'; } }
       var bits=(lc.lines||[]).map(function(l){ return esc(l.line)+' @ '+lcOdds(l.odds); }).join(' · ');
       return '<div style="padding:1px 0 9px 0">'
         +'<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:'+(active?'#58a6ff':'#6e7681')+';'+(active?'animation:glancePulse 1.2s infinite;':'')+'"></span> '
@@ -5888,7 +5893,7 @@ function bannerScoreHTML(seg, totalText, clockText, windowLive, force){
         +'<b>'+esc(lc.state_plain||'')+'</b>'
         +(lc.ht_total!=null? ' <span style="font-size:12px;color:var(--faint)">HT goals '+lc.ht_total+'</span>' : '')
         +(bits? '<br><span style="font-size:14px;font-weight:700">'+bits+'</span> <span style="font-size:12px;color:var(--faint)">need '+Number(lc.floor||1.65).toFixed(2)+'+</span>' : '')
-        +'<br><span style="font-size:11px;color:var(--faint)">camp '+age+'</span></div>';
+        +'<br><span style="font-size:11px;color:var(--faint)">camp '+age+'</span>'+staleTag+'</div>';
     }
     document.getElementById('imranSlateBody').innerHTML=games.map(function(g){ return '<div style="padding:5px 0"><b>'+esc(g.game)+'</b> · '+esc(g.kickoff_calgary)+' · window '+esc(g.window_open_calgary)+' – '+esc(g.window_close_calgary)+' · '+esc(g.status_plain)+'</div>'+lcLine(g); }).join('');
     // EXECUTION big tiles
