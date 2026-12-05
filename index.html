@@ -1017,7 +1017,7 @@ video.band-vid.on{opacity:1}
 }
 </style>
 </head>
-<body data-furnace="0">
+<body data-furnace="0" data-deck="overview">
 <style id="r74-veil-style">
 /* storm intro veil (lives inside #boot; the boot JS owns show/hide timing) */
 #boot{background:#04060a;transition:opacity .9s ease,transform .9s ease}
@@ -1413,7 +1413,8 @@ b.addEventListener('pointerdown',skip);window.addEventListener('keydown',skip);}
 </section>
 
 
-<section class="panel" id="glancePanel" style="display:none">
+<style>body:not([data-deck="overview"]) .glance-layer{display:none!important}</style>
+<section class="panel glance-layer" id="glancePanel" style="display:none">
   <div id="glanceGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px">
     <div><div style="font-size:12px;letter-spacing:.14em;color:var(--faint)">ARE WE WINNING?</div>
       <div id="glanceBankroll" style="font-size:44px;font-weight:800;line-height:1.05">—</div>
@@ -1426,21 +1427,21 @@ b.addEventListener('pointerdown',skip);window.addEventListener('keydown',skip);}
   </div>
   <div id="glanceTicket" style="padding-top:12px"></div>
 </section>
-<section class="panel" id="imranSlatePanel" style="display:none">
+<section class="panel glance-layer" id="imranSlatePanel" style="display:none">
   <div class="panel-head"><h2>Today's Games</h2><span class="sub" id="imranSlateSub">CALGARY TIME</span></div>
   <div id="imranSlateBar"></div>
   <div id="imranSlateStrip" style="display:flex;flex-wrap:wrap;gap:8px;padding-top:10px"></div>
   <details style="padding-top:10px"><summary>Game details</summary><div id="imranSlateBody"></div></details>
 </section>
-<section class="panel" id="imranExecPanel" style="display:none">
+<section class="panel glance-layer" id="imranExecPanel" style="display:none">
   <div class="panel-head"><h2>How Well The Bot Is Playing</h2><span class="sub">AT A GLANCE</span></div>
   <div id="imranExecBody" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px"></div>
 </section>
-<section class="panel" id="imranTestPanel" style="display:none">
+<section class="panel glance-layer" id="imranTestPanel" style="display:none">
   <div class="panel-head"><h2>What We're Testing</h2><span class="sub">PAPER TESTS ONLY</span></div>
   <div id="imranTestBody"></div>
 </section>
-<section class="panel" id="imranNumbersPanel" style="display:none">
+<section class="panel glance-layer" id="imranNumbersPanel" style="display:none">
   <div class="panel-head"><h2>The Real Numbers</h2><span class="sub">ALL-TIME</span></div>
   <div id="imranNumbersBody"></div>
   <div id="imranCurve" style="padding-top:12px"></div>
@@ -1448,7 +1449,7 @@ b.addEventListener('pointerdown',skip);window.addEventListener('keydown',skip);}
   <div id="imranStairs" style="padding-top:14px"></div>
   <details style="padding-top:10px"><summary>Number details</summary><div id="imranNumbersDetail"></div></details>
 </section>
-<section class="panel" id="imranReadyPanel" style="display:none">
+<section class="panel glance-layer" id="imranReadyPanel" style="display:none">
   <div class="panel-head"><h2>Ready For Today</h2><span class="sub">DAILY CHECKS</span></div>
   <div id="imranReadyBody"></div>
 </section>
@@ -3400,6 +3401,7 @@ setTimeout(function(){
     nav.querySelectorAll('.deck-btn').forEach(function(b){ b.classList.remove('active'); });
     btn.classList.add('active');
     var target=btn.getAttribute('data-deck');
+    document.body.setAttribute('data-deck',target);
     Array.prototype.map.call(document.querySelectorAll('.deck-panel'),function(p){return p.id.replace(/^deck-/,'')}).forEach(function(id){
       var p=document.getElementById('deck-'+id); if(!p) return;
       if(id===target){ p.hidden=false; p.style.animation='none'; void p.offsetWidth; p.style.animation=''; }
