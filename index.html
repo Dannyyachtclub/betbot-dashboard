@@ -1490,7 +1490,9 @@ var PLAN_A_STAKES=[6.19,7.28,15.84,34.48,49.49]; /* ADOPTED 2026-11-22 — Plan 
    config flip is the only change — this page re-renders itself around it. */
 var PLAN_PROFILES={
   conservative:{key:'conservative',label:'PLAN A',name:'CONSERVATIVE',n_pots:3,base:185.62,stakes:[6.19,7.28,15.84,34.48,49.49]},
-  aggressive:{key:'aggressive',label:'PLAN B',name:'AGGRESSIVE',n_pots:2,base:278.43,stakes:[9.28,14.28,36.25,92.02,120.00]}
+  aggressive:{key:'aggressive',label:'PLAN B',name:'AGGRESSIVE',n_pots:2,base:278.43,stakes:[9.28,14.28,36.25,92.02,120.00]},
+  /* RECOVERY9 (owner directive 2026-12-04): nine-rung whole-roll recovery ladder. The stakes below are only a first-paint fallback at the adoption balance -- whenever the feed carries system_status.ladder_stakes (the staking engine's own derived schedule), planStakes renders THAT, so the stairs always show the engine's live stakes. */
+  recovery9:{key:'recovery9',label:'RECOVERY 9',name:'AGGRESSIVE · 9-RUNG RECOVERY',n_pots:1,base:451.95,stakes:[0.20,0.40,1.02,2.60,6.60,16.75,42.51,107.92,273.95]}
 };
 function activePlan(){
   var ss=(typeof PAYLOAD!=='undefined'&&PAYLOAD&&PAYLOAD.system_status)?PAYLOAD.system_status:{};
@@ -1503,7 +1505,11 @@ function planPot(plan){
   var roll=(typeof PAYLOAD!=='undefined'&&PAYLOAD&&typeof PAYLOAD.bankroll_total==='number')?PAYLOAD.bankroll_total:null;
   return roll!==null? Math.round(roll/plan.n_pots*100)/100 : plan.base;
 }
-function planStakes(plan,pot){ var f=pot/plan.base; return plan.stakes.map(function(s){ return Math.round(s*f*100)/100; }); }
+function planStakes(plan,pot){
+  var ss=(typeof PAYLOAD!=='undefined'&&PAYLOAD&&PAYLOAD.system_status)?PAYLOAD.system_status:{};
+  if(plan.key===activePlan().key&&Array.isArray(ss.ladder_stakes)&&ss.ladder_stakes.length) return ss.ladder_stakes.slice();
+  var f=pot/plan.base; return plan.stakes.map(function(s){ return Math.round(s*f*100)/100; });
+}
 var CUR_RUNG=1;
 function dailyMap(){ var m={}; BETS.forEach(function(b){ m[b.d]=(m[b.d]||0)+b.pnl; }); return m; }
 function sequences(){ var seqs=[],cur=[]; BETS.forEach(function(b){ cur.push(b); if(b.res==='W'){ seqs.push(cur); cur=[]; } }); if(cur.length) seqs.push(cur); return seqs; }
@@ -2135,10 +2141,12 @@ function renderLadder(){
   var el=document.getElementById('ladder'); if(!el) return;
   var plan=activePlan(), pot=planPot(plan), stakes=planStakes(plan,pot);
   var other=PLAN_PROFILES[plan.key==='aggressive'?'conservative':'aggressive'];
-  var sub=document.getElementById('ladderSub'); if(sub) sub.textContent=plan.name+' · '+plan.n_pots+' POTS · NEVER EMOTIONAL';
+  var sub=document.getElementById('ladderSub'); if(sub) sub.textContent=(plan.key==='recovery9') ? plan.name+' · WHOLE ROLL · NO SPLIT · NEVER EMOTIONAL' : plan.name+' · '+plan.n_pots+' POTS · NEVER EMOTIONAL';
   var lt=document.getElementById('ladderText');
   if(lt){
-    if(plan.key==='aggressive'){
+    if(plan.key==='recovery9'){
+      lt.innerHTML='The nine-rung recovery ladder \u2014 owner directive Dec 4: the <b style="color:var(--bone)">whole bankroll</b> is one ladder of <b style="color:var(--bone)"><span id="ladderBase">'+fmtM(pot)+'</span></b> \u2014 no pot split, nothing held back. Rung 1 is the 20-cent Bet365 minimum; every rung is sized so a win at the 1.65 floor recovers all prior losses in the sequence plus ~6 cents, and stakes re-derive off the live balance. A win resets to rung 1. A full blow-up \u2014 nine straight losses \u2014 costs <b style="color:var(--bone)"><span id="ladderCap"></span></b> and the ladder restarts at rung 1: known before the first bet is ever placed.';
+    } else if(plan.key==='aggressive'){
       lt.innerHTML='The aggressive ladder — Plan B: the roll splits into <b style="color:var(--bone)">2 pots of <span id="ladderBase">'+fmtM(pot)+'</span></b> — one pot in play, one held untouched in reserve. Stakes are sized to fully recover at the 1.65 floor through rung 4, re-base off the active pot as it grows, and a win resets to rung 1. A full bust — five straight losses — costs <b style="color:var(--bone)"><span id="ladderCap"></span></b> and stops everything: known before the first bet is ever placed.';
     } else {
       lt.innerHTML='The conservative ladder — Plan A, adopted Nov 22: the roll splits into <b style="color:var(--bone)">3 pots of <span id="ladderBase">'+fmtM(pot)+'</span></b> — one pot in play, two held untouched in reserve. Stakes re-base off the active pot as it grows, and a win resets to rung 1. A full bust — five straight losses — costs <b style="color:var(--bone)"><span id="ladderCap"></span></b> and stops everything: known before the first bet is ever placed.';
@@ -2158,7 +2166,7 @@ function renderLadder(){
   stakes.forEach(function(stake,idx){
     var n=idx+1; cum=Math.round((cum+stake)*100)/100;
     var cls = n===CUR_RUNG?'rung now':(n<CUR_RUNG?'rung done':'rung');
-    html+='<div class="'+cls+'"><span class="trail"></span><span class="rn">RUNG '+n+'</span><span class="rs">'+fmtM(stake)+'</span><span class="rm">POT 1 · '+plan.label+'<br/>CUM. EXPOSURE '+fmtM(cum)+'</span></div>';
+    html+='<div class="'+cls+'"><span class="trail"></span><span class="rn">RUNG '+n+'</span><span class="rs">'+fmtM(stake)+'</span><span class="rm">' +(plan.key==='recovery9'?'WHOLE ROLL · '+plan.label:'POT 1 · '+plan.label)+'<br/>CUM. EXPOSURE '+fmtM(cum)+'</span></div>';
   });
   el.innerHTML=html;
   var lb=document.getElementById('ladderBase'); if(lb) lb.textContent=fmtM(pot);
