@@ -1160,7 +1160,7 @@ b.addEventListener('pointerdown',skip);window.addEventListener('keydown',skip);}
     <canvas id="brainNet" aria-hidden="true"></canvas>
     <div class="brain-cap">A living map of the machine mind — perception, decision and execution nodes trading pulses around the clock.</div>
   </section>
-<section class="panel act-panel wm wm-live"><div class="panel-head"><h2>SYSTEM <em>ACTIVITY</em></h2><span class="sub">LIVE FEED &middot; STRAIGHT FROM THE BOT</span></div><div class="act-fresh" id="actFresh" style="font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--dim);padding:2px 0 8px"></div><div class="act-list" id="actList"><div class="act-empty">&mdash;</div></div></section><section class="panel act-panel" id="agentActivityPanel"><div class="panel-head"><h2>AGENT <em>ACTIVITY</em></h2><span class="sub">DETAILED LOG &middot; PLAIN ENGLISH &middot; SAME FEED AS DISCORD</span><button type="button" class="aa-toggle" id="aaToggle" aria-expanded="false">SHOW</button></div><div class="act-list" id="agentActivityList" hidden><div class="act-empty">&mdash;</div></div></section>
+<section class="panel act-panel" id="slateStoryPanel"><div class="panel-head"><h2>WHAT <em>HAPPENED</em></h2><span class="sub">THE STORY OF THE GAMES &middot; PLAIN ENGLISH</span></div><div id="slateStoryBody"><div class="act-empty">&mdash;</div></div></section><section class="panel act-panel wm wm-live"><div class="panel-head"><h2>SYSTEM <em>ACTIVITY</em></h2><span class="sub">LIVE FEED &middot; STRAIGHT FROM THE BOT</span></div><div class="act-fresh" id="actFresh" style="font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--dim);padding:2px 0 8px"></div><div class="act-list" id="actList"><div class="act-empty">&mdash;</div></div></section><section class="panel act-panel" id="agentActivityPanel"><div class="panel-head"><h2>AGENT <em>ACTIVITY</em></h2><span class="sub">DETAILED LOG &middot; PLAIN ENGLISH &middot; SAME FEED AS DISCORD</span><button type="button" class="aa-toggle" id="aaToggle" aria-expanded="false">SHOW</button></div><div class="act-list" id="agentActivityList" hidden><div class="act-empty">&mdash;</div></div></section>
 </section>
 <section class="deck-panel" id="deck-pipeline" hidden>
 <div class="band-ticker" aria-hidden="true"><div class="band-track"><span>ALPHA GOAL</span><span class="bd">◆</span><span>NEURAL CORE</span><span class="bd">◆</span><span>PHONE EXEC</span><span class="bd">◆</span><span>LIVE GATE</span><span class="bd">◆</span><span>SETTLEMENT</span><span class="bd">◆</span><span>NO EMOTION</span><span class="bd">◆</span><span>NO CHASING</span><span class="bd">◆</span><span>MACHINE DISCIPLINE</span><span class="bd">◆</span><span>ALPHA GOAL</span><span class="bd">◆</span><span>NEURAL CORE</span><span class="bd">◆</span><span>PHONE EXEC</span><span class="bd">◆</span><span>LIVE GATE</span><span class="bd">◆</span><span>SETTLEMENT</span><span class="bd">◆</span><span>NO EMOTION</span><span class="bd">◆</span><span>NO CHASING</span><span class="bd">◆</span><span>MACHINE DISCIPLINE</span><span class="bd">◆</span></div></div>
@@ -4494,6 +4494,36 @@ function narrationListHtml(entries){
   pollAA(); setInterval(pollAA,60000);
 })();
 </script>
+<style id="slate-story-style">
+.story-title{font-size:17px;font-weight:700;color:var(--bone);padding:4px 0 8px}
+.story-line{font-size:15px;line-height:1.55;color:var(--bone);padding:5px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.story-money{font-size:16px;font-weight:700;line-height:1.55;color:var(--gold);padding:10px 0 2px}
+</style>
+<script>
+/* SLATE STORY — the plain-English recap of the latest slate, written
+   by the exporter from the ledger record (payload slate_story) and
+   rendered verbatim. A standing section: unlike the activity feed it
+   does not scroll away. The same words are posted to Discord
+   #reports when a slate finishes. */
+(function(){
+  var body=document.getElementById('slateStoryBody');
+  if(!body) return;
+  var URL='https://raw.githubusercontent.com/Dannyyachtclub/betbot-dashboard-data/main/dashboard.json';
+  function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function render(d){
+    if(!d||d.demo) return;
+    var s=d.slate_story;
+    if(!s||!Array.isArray(s.lines)){ body.innerHTML='<div class="act-empty">NO STORY YET</div>'; return; }
+    var h='<div class="story-title">'+esc(s.title)+'</div>';
+    h+=s.lines.map(function(ln){ return '<div class="story-line">'+esc(ln)+'</div>'; }).join('');
+    h+='<div class="story-money">'+esc(s.money_line||'')+'</div>';
+    body.innerHTML=h;
+  }
+  function poll(){
+    fetch(URL+'?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.json(); }).then(render).catch(function(){});
+  }
+  poll(); setInterval(poll,60000);
+})();
 <script>
 /* r7.1 — history pager clicks · r7.2 — one glide system for the stats strip + games ticker: slow continuous glide, pointer drag, auto-resume on release */
 (function(){
