@@ -2,7 +2,15 @@
 
 **For the next AI overseer of this system. Read this first, in full, before touching anything.**
 This file lives in the `betbot-dashboard` repo (Dannyyachtclub) so it survives a Muse reset.
-Last updated: Dec 4, 2026, ~9:35 AM Calgary time, by the daily overseer: the
+Last updated: Dec 5, 2026, ~9:35 AM Calgary time, by the daily overseer: the
+Dec 4 slate FINAL tally (32 decided: 4 placed all lost, 3 correct skips, 25
+our failures — 16 window_missed + 7 window_starved_shared in the afternoon
+pile-up; day P&L −$57.95; books $452.01), the Dec 4 nightly census on file,
+the nine-rung ladder now live (rung 1 $0.20, whole bankroll), Dec 5 morning
+(bets 406/411 lost $0.20 each, 408/409 won; bankroll $451.88; bet 409
+settlement-starvation escalation fired 5:14 AM Calgary and booked won), and
+the Dec 5 pre-mortem + tradability forecast (0 NEVER flags) on file. Prior update:
+Dec 4, 2026, ~9:35 AM Calgary time, by the daily overseer: the
 Dec 3 slate FINAL tally (10 decided: 1 placed, 2 correct skips, 7 our failures;
 day P&L −$37.19; books $509.96 at day end, 9W–9L–9V), the Dec 3 nightly census
 + prediction grading (4 surprise_miss, all already named and fixed that night),
@@ -276,17 +284,21 @@ Proof it works (Dec 1, 2026): Bucaramanga v Deportivo Cali rehearsed to
 
 ## 10. Current state snapshot
 
-_As of Dec 4, 2026, ~9:35 AM Calgary — BETTING LIVE (Dec 4 slate in progress:
-18 pending, bet 400 East Bengal open; pre-slate checklist READY WITH
-WARNINGS — 7 GREEN, 1 YELLOW, 0 RED):_
-- Bankroll **$491.36** (app = ledger, drift $0 on the live export — the
-  $11.12 East Bengal stake is out and the books already reflect it), profit
-  **−$11.29** on the export tally, strategy Second Half Goals:
-  **9W–10L–9V** since Nov 12, 2026 (bet 396 Odisha lost Dec 4 added the
-  10th loss); bets max id 400; one open bet (400 East Bengal, $11.12 @ 1.65
-  Over 1.75, rung 2); ladder was reset to rung 1 by owner directive at
-  1:06 AM Calgary Dec 4 and now stands at rung 2 after Odisha's loss;
-  dashboard export fresh (9:39 AM), queue 18 pending per the checklist.
+_As of Dec 5, 2026, ~9:35 AM Calgary — BETTING LIVE (Dec 5 slate in progress:
+12 pending; pre-slate checklist READY WITH WARNINGS — 7 GREEN, 1 YELLOW
+(keypad memory), 0 RED):_
+- Bankroll **$451.88** (app = ledger, drift $0), strategy Second Half Goals
+  since Nov 12, 2026; bets max id 413; no open bets at check time. The
+  nine-rung ladder (user-directed Dec 4 evening) is live: whole bankroll,
+  rung 1 $0.20, rungs $0.20 / $0.40 / $1.02 / $2.60 / $6.60 / $16.75 /
+  $42.51 / $107.92 / $273.95, re-based after each completed sequence;
+  current state rung 2, consecutive_losses 1, sequence_losses $0.20.
+  Dec 5 morning: bet 406 Urawa lost −$0.20, bet 408 Seoul E-Land won
+  +$0.13, bet 409 Stefanesti won +$0.14 (settlement-starvation escalation
+  fired 5:14 AM Calgary, booked 6:05 AM), bet 411 Ol. Grudziadz lost
+  −$0.20. Dec 4 FINAL: 32 decided, 4 placed all lost (−$57.95: Odisha
+  −$7.48, East Bengal −$11.12, BKMA −$11.12 prefill tap, Pardubice
+  −$28.23), 3 correct skips, 25 our failures (census on file).
 - **Dec 3 slate FINAL (10 games): 1 placed, 2 correct skips, 7 our
   failures — day P&L −$37.19.** Placed: bet 389 Omonia (lost −$37.19,
   Over 0.75, final 0-0, booked ~10 min after FT via the bot's own record;
