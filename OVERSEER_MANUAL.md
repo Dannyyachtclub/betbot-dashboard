@@ -2,18 +2,16 @@
 
 **For the next AI overseer of this system. Read this first, in full, before touching anything.**
 This file lives in the `betbot-dashboard` repo (Dannyyachtclub) so it survives a Muse reset.
-Last updated: Dec 6, 2026, ~9:35 AM Calgary time, by the daily overseer: the
-Dec 5 slate FINAL tally (21 decided: 4 placed — Seoul +$0.13, Stefanesti
-+$0.14, Grudziadz −$0.20, Zawisza +$0.13 half-win, ladder stayed rung 2;
-8 correct skips, 9 our failures incl. Sharjah + Manta missed winners and
-Limache section-never-established; day P&L +$0.20; books $452.28 after
-today's Trento win), the Dec 5 nightly census + prediction grading on file
-(1 mechanical surprise_miss, Meppen, + Sharjah by hand — both the known
-arrival shape), the Dec 6 slate is 134 PICKS (largest on record; 38 pending
-at check time), arrival build #2 landed 7:48 AM Calgary in the
-Salisbury/Santa Lucia gap and Trento (placed after, won +$0.67) is its
-first live proof point, and the Dec 6 pre-mortem + tradability forecast
-(1 NEVER flag: Hong Kong FC v Hong Kong Rangers*) + proofing on file. Prior update:
+Last updated: Dec 7, 2026, ~9:35 AM Calgary time, by the daily overseer: the
+Dec 6 slate FINAL tally (134 decided — the largest slate on record: 3 placed
+(Deltras −$0.40, Trento +$0.67, AEL −$0.20; slate P&L +$0.07), 8 correct
+skips, 123 our failures incl. 105 window_starved_shared — the arithmetic of
+134 overlapping windows on one phone), the Dec 6 nightly census on file,
+the Chivas rehearsal-accident bet 461 (−$1.00) owner-ruled a ladder step
+(rung 3, sequence losses $1.20, next stake $1.94), the IMRAN TRIAL landed
+Dec 7 (T+0.5/T+0.75 re-admitted, fire only at minutes 70–72), the prefill
+shape-2 fix landed, and the Dec 7 pre-mortem + tradability forecast
+(0 NEVER flags, 10 no-history) + proofing on file. Prior update:
 Dec 5, 2026, ~9:35 AM Calgary time, by the daily overseer: the
 Dec 4 slate FINAL tally (32 decided: 4 placed all lost, 3 correct skips, 25
 our failures — 16 window_missed + 7 window_starved_shared in the afternoon
@@ -264,6 +262,25 @@ Proof it works (Dec 1, 2026): Bucaramanga v Deportivo Cali rehearsed to
   `ubuntu-8gb-hel1-1` (CPX32, Helsinki). Code at `/root/betbot`. Services: betbot,
   betbot-responder, betbot-dashboard-live, droidline-serve, s22shadow-bridge,
   janitor-watcher, janitor-ctl, ollama.
+- **Shared-box memory discipline (2026-12-06, OOM mitigation — read the verdict):**
+  this box is shared — the vision model holds ~4 GB and DI + Obsidian services
+  ~1.3 GB of its 7.7 GB. Uncapped build scripts in SSH sessions ballooned to ~6 GB
+  and the global OOM killer killed the vision model 5× on Dec 6 (forensic:
+  `hidden_files/oom_burst_forensic_2026-12-06.md`). IN FORCE: (1) any job that might
+  exceed ~1 GB RSS runs via `/usr/local/sbin/heavy-run <MemoryMax> <cmd>`, which
+  refuses (exit 75) unless MemAvailable ≥ 5.5 GB AND no betting window is armed or
+  within its 20-minute staging runway; (2) the memory guard checks every 30 s while
+  a window is armed/in runway, kills any session-scope process over 1.5 GB when
+  MemAvailable < 900 MB (never a service, never ollama first), and posts a #status
+  alert when MemAvailable stays < 1,500 MB across two checks. TRIED AND REVERTED
+  the same day: a `user.slice` cap (MemoryHigh 2500M / MemoryMax 3G /
+  MemorySwapMax 1G) FAILED its bench — a replay balloon held the slice at its
+  MemoryHigh, invoked the global killer itself below the cap, and llama-server was
+  killed in both replays (evidence:
+  `hidden_files/oom_mitigation_landing_report.md`). Do not re-apply those values;
+  a survivable cap would have to sit near ~1.2–1.5 GB, which is a policy call for
+  the owner. Rollback for what remains of the package:
+  `/usr/local/sbin/oom-mitigation-revert.sh`; backups in `/root/oom-mitigation-backup/`.
 - **Network:** Tailscale tailnet joins server, phone (galaxy-s22), user's computer
   (yachtclub-box), and Muse's VM (device `muse`). SSH as root with key login over the
   Tailscale proxy (port 3130). The working helper is preserved in the Muse workspace at
@@ -296,13 +313,15 @@ Proof it works (Dec 1, 2026): Bucaramanga v Deportivo Cali rehearsed to
 
 ## 10. Current state snapshot
 
-_As of Dec 6, 2026, ~9:35 AM Calgary — BETTING LIVE (Dec 6 slate: 134
-picks, the largest on record; 92 skipped, 2 placed, 2 expired, 38 pending
+_As of Dec 7, 2026, ~9:35 AM Calgary — BETTING LIVE (Dec 7 slate: 10 picks
+under the IMRAN TRIAL — T+0.5/T+0.75, fire 70–72 only; Atl. Madrid B and
+Discoveries already skipped, Japan U17 + Cesena staging failing, 4 pending
 at check time; pre-slate checklist READY WITH WARNINGS — 7 GREEN, 1
 YELLOW (keypad memory), 0 RED):_
-- Bankroll **$452.28** (app = ledger, drift $0), strategy Second Half
-  Goals since Nov 12, 2026; record 13W–16L–9V on settled bets; bets max
-  id 444; no open bets at check time. The nine-rung ladder is live: whole
+- Bankroll **$451.08** (app = ledger, drift $0), strategy Second Half
+  Goals since Nov 12, 2026; record 13W–17L–9V on settled bets (incl. bet 461
+  Chivas −$1.00); bets max id 463; no open bets at check time. Ladder:
+  rung 3, consecutive_losses 2, sequence_losses $1.20, next stake $1.94. The nine-rung ladder is live: whole
   bankroll, rung 1 $0.20, rungs $0.20 / $0.40 / $1.02 / $2.60 / $6.60 /
   $16.75 / $42.51 / $107.92 / $273.95, re-based after each completed
   sequence; current state rung 1 (reset by the Trento full win),
