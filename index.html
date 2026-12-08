@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark" />
 <meta name="dd-build" content="r82-20261122" />
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-<script>window.__BUILD="r105-20261128";(function(){function chk(){try{fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json();}).then(function(v){var k="dd_build_seen";if(v&&v.build&&v.build!==window.__BUILD&&sessionStorage.getItem(k)!==v.build){sessionStorage.setItem(k,v.build);location.reload();}}).catch(function(){});}catch(e){}}chk();setInterval(chk,300000);})();</script>
+<script>window.__BUILD="r109-20261208";(function(){function chk(){try{fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json();}).then(function(v){var k="dd_build_seen";if(v&&v.build&&v.build!==window.__BUILD&&sessionStorage.getItem(k)!==v.build){sessionStorage.setItem(k,v.build);location.reload();}}).catch(function(){});}catch(e){}}chk();setInterval(chk,300000);})();</script>
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="theme-color" content="#0a0a0c" />
 <meta name="mobile-web-app-capable" content="yes" />
@@ -1911,8 +1911,19 @@ function normalizeLiveBet(raw){
   var stake=typeof raw.stake==='number'?raw.stake:0, odds=typeof raw.odds==='number'?raw.odds:0;
   var pnl=typeof raw.pnl==='number'? raw.pnl : (res==='W'? +(stake*(odds-1)).toFixed(2) : (res==='L'? -stake : 0));
   var d=raw.d||raw.date||(raw.settled_at?String(raw.settled_at).slice(0,10):'')||(raw.t?String(raw.t).slice(0,10):'');
+  /* r109 (2026-12-08, missing-scores fix): the score must survive ingest
+     in EVERY shape the exporter can emit it. Coerce numeric-string
+     home/away scores to numbers, and when final_score itself is absent
+     or empty but the numeric pair is present, synthesize final_score
+     from the pair HERE — so every downstream consumer (bet-card header
+     and detail, history strip, game cards, glance) sees the score
+     whenever the data carries it in any form. A record with genuinely
+     no score in any field still normalizes to nulls, untouched. */
+  var hs109=(typeof raw.home_score==='number')?raw.home_score:((typeof raw.home_score==='string'&&/^\d+$/.test(raw.home_score.trim()))?parseInt(raw.home_score,10):null);
+  var as109=(typeof raw.away_score==='number')?raw.away_score:((typeof raw.away_score==='string'&&/^\d+$/.test(raw.away_score.trim()))?parseInt(raw.away_score,10):null);
+  var fs109=(typeof raw.final_score==='string'&&raw.final_score.trim())?raw.final_score:((hs109!==null&&as109!==null)?(hs109+'-'+as109):null);
   return {d:d, sat:(raw.settled_at||raw.t||''), home:home||'—', away:away||'—', league:raw.league||'', ko:raw.ko||'', odds:odds, stake:stake,
-    rung:raw.rung||raw.ladder_rung||1, min:raw.min||raw.minute||null, res:res, pnl:pnl, market:raw.market||'2H Over 0.5', line:raw.placed_line||((/^(over|under)\s/i.test(String(raw.selection||'')))?raw.selection:''), strat:raw.strat||raw.strategy||'2h', home_score:(typeof raw.home_score==='number'?raw.home_score:null), away_score:(typeof raw.away_score==='number'?raw.away_score:null), final_score:(typeof raw.final_score==='string'?raw.final_score:null), journey_id:raw.journey_id||null, segments:(raw.segments||null), goals:(Array.isArray(raw.goals)?raw.goals:null)};
+    rung:raw.rung||raw.ladder_rung||1, min:raw.min||raw.minute||null, res:res, pnl:pnl, market:raw.market||'2H Over 0.5', line:raw.placed_line||((/^(over|under)\s/i.test(String(raw.selection||'')))?raw.selection:''), strat:raw.strat||raw.strategy||'2h', home_score:hs109, away_score:as109, final_score:fs109, journey_id:raw.journey_id||null, segments:(raw.segments||null), goals:(Array.isArray(raw.goals)?raw.goals:null)};
 }
 function recomputeDerived(p){
   WINS=BETS.filter(function(b){return b.res==='W'}).length;
@@ -2514,7 +2525,11 @@ function betCardHTML(b){
   var res=(b.res||'W').toUpperCase();
   var cls=res==='W'?'w':(res==='L'?'l':'v');
   var lbl=res==='W'?'WON':(res==='L'?'LOST':(b.push?'PUSH':'VOID'));
-  var scoreTxt=(typeof b.final_score==='string'&&b.final_score)?b.final_score:((typeof b.home_score==='number'&&typeof b.away_score==='number')?(b.home_score+'-'+b.away_score):'');
+  /* r109: tolerate numeric-string scores too — the card shows the final
+     score whenever the record carries it in any field, in any shape. */
+  var hsB=(typeof b.home_score==='number')?b.home_score:((typeof b.home_score==='string'&&/^\d+$/.test(b.home_score.trim()))?parseInt(b.home_score,10):null);
+  var asB=(typeof b.away_score==='number')?b.away_score:((typeof b.away_score==='string'&&/^\d+$/.test(b.away_score.trim()))?parseInt(b.away_score,10):null);
+  var scoreTxt=(typeof b.final_score==='string'&&b.final_score)?b.final_score:((hsB!==null&&asB!==null)?(hsB+'-'+asB):'');
   var dateLbl=new Date((b.d||'2026-11-01')+'T12:00:00').toLocaleDateString('en-US',{timeZone:'America/Edmonton',month:'short',day:'numeric'});
   var mkt=b.market||'2H Over 0.5 Goals', line=b.line||'Over 0.5';
   var detail='<div class="dgrid">'
@@ -2681,8 +2696,13 @@ function normalizeGame(g){
   var betPlaced = (g.bet_placed!==undefined && g.bet_placed!==null) ? !!g.bet_placed : !(outcome==='NB'||outcome==='SKIP'||outcome==='SKIPPED');
   if(!betPlaced && !outcome) outcome='NB';
   if(betPlaced && !outcome) outcome='W';
+  /* r109: same score-survival rule as normalizeLiveBet — coerce
+     numeric-string scores, synthesize final_score from the pair. */
+  var hsG=(typeof g.home_score==='number')?g.home_score:((typeof g.home_score==='string'&&/^\d+$/.test(g.home_score.trim()))?parseInt(g.home_score,10):null);
+  var asG=(typeof g.away_score==='number')?g.away_score:((typeof g.away_score==='string'&&/^\d+$/.test(g.away_score.trim()))?parseInt(g.away_score,10):null);
+  var fsG=(typeof g.final_score==='string'&&g.final_score)?g.final_score:((hsG!==null&&asG!==null)?(hsG+'-'+asG):null);
   return {home:home||'—', away:away||'—', league:g.league||'—', date:g.date||g.d||'2026-11-01',
-    home_score:(g.home_score===undefined?null:g.home_score), away_score:(g.away_score===undefined?null:g.away_score), final_score:(typeof g.final_score==='string'&&g.final_score)?g.final_score:null,
+    home_score:hsG, away_score:asG, final_score:fsG,
     bet_placed:betPlaced, outcome:outcome, pnl:+(g.pnl||0), market:g.market||'2H Over 0.5', odds:g.odds, stake:g.stake,
     note:g.note||g.reason||g.skip_reason||''};
 }
