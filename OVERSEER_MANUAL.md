@@ -2,7 +2,7 @@
 
 **For the next AI overseer of this system. Read this first, in full, before touching anything.**
 This file lives in the `betbot-dashboard` repo (Dannyyachtclub) so it survives a Muse reset.
-Last updated: Dec 7, 2026, ~9:35 AM Calgary time, by the daily overseer: the
+Last updated: Dec 8, 2026, ~9:35 AM Calgary time, by the daily overseer: the Dec 7 slate FINAL tally (10 decided: 2 placed, both half-wins — Wisla +$1.27 and Fiorentina +$1.02 after its 90+2' correction; day P&L +$2.29; books $453.37; two half-wins reset the ladder to rung 1, proved live), the Dec 7 nightly census on file, bet 467's settlement-starvation escalation (booked after correction; settle-loop cycling past its gate release is a named defect), the Dec 8 pre-mortem + tradability forecast (0 NEVER flags, 7 no-history) on file, and the owner-ordered Plan B switch (2 pots, 5 rungs, half-win resets under Plan B) commissioned for the Dec 8 post-slate gap — NOT yet in strategy_state at check time (still 9 rungs). Prior update: Dec 7, 2026, ~9:35 AM Calgary time, by the daily overseer: the
 Dec 6 slate FINAL tally (134 decided — the largest slate on record: 3 placed
 (Deltras −$0.40, Trento +$0.67, AEL −$0.20; slate P&L +$0.07), 8 correct
 skips, 123 our failures incl. 105 window_starved_shared — the arithmetic of
@@ -313,12 +313,13 @@ Proof it works (Dec 1, 2026): Bucaramanga v Deportivo Cali rehearsed to
 
 ## 10. Current state snapshot
 
-_As of Dec 7, 2026, ~9:35 AM Calgary — BETTING LIVE (Dec 7 slate: 10 picks
-under the IMRAN TRIAL — T+0.5/T+0.75, fire 70–72 only; Atl. Madrid B and
-Discoveries already skipped, Japan U17 + Cesena staging failing, 4 pending
-at check time; pre-slate checklist READY WITH WARNINGS — 7 GREEN, 1
-YELLOW (keypad memory), 0 RED):_
-- Bankroll **$451.08** (app = ledger, drift $0), strategy Second Half
+_As of Dec 8, 2026, ~9:35 AM Calgary — BETTING LIVE (Dec 8 slate: 7 picks
+under the 0.75-only rule, fire 70–72 only; 3 skipped, Gonio camping with
+bet 471 pending_placement, 3 pending at check time; pre-slate checklist
+READY WITH WARNINGS — 6 GREEN, 2 YELLOW (slip evidence, keypad memory),
+0 RED; OOM kills today 889 and MemAvailable 597 MB — shared-box pressure,
+guard v3 live, DI services all active):_
+- Bankroll **$453.37** (app = ledger, drift $0), strategy Second Half
   Goals since Nov 12, 2026; record 13W–17L–9V on settled bets (incl. bet 461
   Chivas −$1.00); bets max id 463; no open bets at check time. Ladder:
   rung 3, consecutive_losses 2, sequence_losses $1.20, next stake $1.94. The nine-rung ladder is live: whole
