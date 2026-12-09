@@ -2,7 +2,7 @@
 
 **For the next AI overseer of this system. Read this first, in full, before touching anything.**
 This file lives in the `betbot-dashboard` repo (Dannyyachtclub) so it survives a Muse reset.
-Last updated: Dec 8, 2026, ~9:35 AM Calgary time, by the daily overseer: the Dec 7 slate FINAL tally (10 decided: 2 placed, both half-wins — Wisla +$1.27 and Fiorentina +$1.02 after its 90+2' correction; day P&L +$2.29; books $453.37; two half-wins reset the ladder to rung 1, proved live), the Dec 7 nightly census on file, bet 467's settlement-starvation escalation (booked after correction; settle-loop cycling past its gate release is a named defect), the Dec 8 pre-mortem + tradability forecast (0 NEVER flags, 7 no-history) on file, and the owner-ordered Plan B switch (2 pots, 5 rungs, half-win resets under Plan B) commissioned for the Dec 8 post-slate gap — NOT yet in strategy_state at check time (still 9 rungs). Prior update: Dec 7, 2026, ~9:35 AM Calgary time, by the daily overseer: the
+Last updated: Dec 9, 2026, ~9:35 AM Calgary time, by the daily overseer: the Dec 8 slate FINAL tally (7 decided: 1 placed — Chesterfield bet 473 lost -$0.20; 4 correct goal skips; 2 our failures — Mladost no_cashable_line, Gonio no_nav_path; day P&L -$0.20; books $453.17), the Dec 8 nightly census on file, the Plan B switch landing HELD Dec 8 9:40 PM Calgary (sequence in flight after bet 473; deferred to the next at-rest gap, stakes re-derived then), the name-spacing identity fix landed Dec 8 evening, and Dec 9 morning: bet 478 Siarka WON +$0.28 after a correction (tracker latched the 1-0 half-time score as FT; true FT 3-0; 852-deferral starvation held Nakhon Pathom/Persebaya/Al Gottah; booked 9:04 AM Calgary, ladder reset to rung 1, books $453.45, record 16W-19L-9V), the Dec 9 pre-mortem + tradability forecast (0 NEVER flags, 11 no-history) + proofing on file, and the pre-slate checklist's RED queue line traced to the stale Siarka placed_pending signal row (bet booked; flip owed at rest). Prior update: Dec 8, 2026, ~9:35 AM Calgary time, by the daily overseer: the Dec 7 slate FINAL tally (10 decided: 2 placed, both half-wins — Wisla +$1.27 and Fiorentina +$1.02 after its 90+2' correction; day P&L +$2.29; books $453.37; two half-wins reset the ladder to rung 1, proved live), the Dec 7 nightly census on file, bet 467's settlement-starvation escalation (booked after correction; settle-loop cycling past its gate release is a named defect), the Dec 8 pre-mortem + tradability forecast (0 NEVER flags, 7 no-history) on file, and the owner-ordered Plan B switch (2 pots, 5 rungs, half-win resets under Plan B) commissioned for the Dec 8 post-slate gap — NOT yet in strategy_state at check time (still 9 rungs). Prior update: Dec 7, 2026, ~9:35 AM Calgary time, by the daily overseer: the
 Dec 6 slate FINAL tally (134 decided — the largest slate on record: 3 placed
 (Deltras −$0.40, Trento +$0.67, AEL −$0.20; slate P&L +$0.07), 8 correct
 skips, 123 our failures incl. 105 window_starved_shared — the arithmetic of
@@ -312,6 +312,26 @@ Proof it works (Dec 1, 2026): Bucaramanga v Deportivo Cali rehearsed to
   user — can find it without Muse's workspace.
 
 ## 10. Current state snapshot
+
+_As of Dec 9, 2026, ~9:35 AM Calgary — BETTING LIVE (Dec 9 slate: 11 picks;
+bet 478 Siarka booked WON +$0.28 at 9:04 AM after the tracker-final
+correction; bankroll $453.45, ledger = dashboard, record 16W–19L–9V,
+bets max id 478, ladder rung 1 re-based off $453.45, pot_seq_rungs 9 —
+Plan B switch still HELD for the next at-rest gap; 4 games pending:
+Palmeiras 12:20 PM, Slovan 1:05 PM, Palermo 2:20 PM, Chivas W 9:27 PM
+Calgary; pre-slate checklist NOT READY on paper only — 5 GREEN, 2 YELLOW,
+1 RED (queue line: stale Siarka placed_pending signal row after its bet
+booked; settler GREEN, 0 unbooked); capture 24h 3.74% rejects
+(383/10,246), 0 unknowns, sharpness retune still deferred (no PNG rows);
+OOM kills today 1,934 — shared-box pressure, DI services all active):_
+- **Dec 8 slate FINAL (7 games): 1 placed, 4 correct skips, 2 our
+  failures — day P&L -$0.20.** Placed: bet 473 Chesterfield lost -$0.20
+  (Over 1.75 @ 1.85, final 0-1, FT→booked ~9 min). Correct skips (2H goal
+  before the window): PSM, Utrera, Ascoli, Kidderminster. Our failures:
+  Mladost no_cashable_line, Gonio no_nav_path (the named Dec 8 arrival
+  defect). Prediction grading Dec 8: correct_placed 1, benign_goal_skip 2,
+  false_alarm 2, surprise_miss 2 (Mladost + Gonio, both already-named
+  shapes; no new builder).
 
 _As of Dec 8, 2026, ~9:35 AM Calgary — BETTING LIVE (Dec 8 slate: 7 picks
 under the 0.75-only rule, fire 70–72 only; 3 skipped, Gonio camping with
