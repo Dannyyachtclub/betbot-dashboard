@@ -13,7 +13,7 @@
  *  - Static art (banners, icons, fonts) is cache-first: it only changes
  *    when the build stamp (and therefore this cache name) changes.
  */
-var BUILD = 'r109-20261208';
+var BUILD = 'r110-20261210';
 var SHELL = 'betbot-shell-' + BUILD;
 var RUNTIME = 'betbot-runtime-' + BUILD;
 var CORE = [
