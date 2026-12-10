@@ -2,7 +2,7 @@
 
 **For the next AI overseer of this system. Read this first, in full, before touching anything.**
 This file lives in the `betbot-dashboard` repo (Dannyyachtclub) so it survives a Muse reset.
-Last updated: Dec 9, 2026, ~9:35 AM Calgary time, by the daily overseer: the Dec 8 slate FINAL tally (7 decided: 1 placed — Chesterfield bet 473 lost -$0.20; 4 correct goal skips; 2 our failures — Mladost no_cashable_line, Gonio no_nav_path; day P&L -$0.20; books $453.17), the Dec 8 nightly census on file, the Plan B switch landing HELD Dec 8 9:40 PM Calgary (sequence in flight after bet 473; deferred to the next at-rest gap, stakes re-derived then), the name-spacing identity fix landed Dec 8 evening, and Dec 9 morning: bet 478 Siarka WON +$0.28 after a correction (tracker latched the 1-0 half-time score as FT; true FT 3-0; 852-deferral starvation held Nakhon Pathom/Persebaya/Al Gottah; booked 9:04 AM Calgary, ladder reset to rung 1, books $453.45, record 16W-19L-9V), the Dec 9 pre-mortem + tradability forecast (0 NEVER flags, 11 no-history) + proofing on file, and the pre-slate checklist's RED queue line traced to the stale Siarka placed_pending signal row (bet booked; flip owed at rest). Prior update: Dec 8, 2026, ~9:35 AM Calgary time, by the daily overseer: the Dec 7 slate FINAL tally (10 decided: 2 placed, both half-wins — Wisla +$1.27 and Fiorentina +$1.02 after its 90+2' correction; day P&L +$2.29; books $453.37; two half-wins reset the ladder to rung 1, proved live), the Dec 7 nightly census on file, bet 467's settlement-starvation escalation (booked after correction; settle-loop cycling past its gate release is a named defect), the Dec 8 pre-mortem + tradability forecast (0 NEVER flags, 7 no-history) on file, and the owner-ordered Plan B switch (2 pots, 5 rungs, half-win resets under Plan B) commissioned for the Dec 8 post-slate gap — NOT yet in strategy_state at check time (still 9 rungs). Prior update: Dec 7, 2026, ~9:35 AM Calgary time, by the daily overseer: the
+Last updated: Dec 10, 2026, ~9:35 AM Calgary time, by the daily overseer: the Dec 9 slate FINAL tally (11 decided: 2 placed, both won — Siarka +$0.28 and Palmeiras +$0.15; 4 correct goal skips; 5 our failures, three of them the bet 478 tracker-latch gate hold; day P&L +$0.43; books $453.60, record 17W–19L–9V, ladder rung 1 re-based), the Dec 9 nightly census on file, the Chivas prefill miss SOLVED (Bet365's remembered wager: brink's $1.00 test stake survived every clear and aborted the $0.20 camp — new rule in §7), the stale Siarka placed_pending row flipped (yesterday's checklist RED cleared; no placed_pending rows remain), the Dec 10 pre-mortem + tradability forecast (0 NEVER flags, 8 no-history) + proofing (0 LANDMINE) on file, Dec 10 morning (Borac window_starved after 70+ pre-arrival failures, Navbahor no_cashable_line, Chennaiyin correct goal skip; 5 games pending), and the pre-slate checklist reading 8 YELLOW / 0 RED purely on SSH transport timeouts (settler substance verified by direct ledger reads: 0 open, 0 unbooked). Prior update: Dec 9, 2026, ~9:35 AM Calgary time, by the daily overseer: the Dec 8 slate FINAL tally (7 decided: 1 placed — Chesterfield bet 473 lost -$0.20; 4 correct goal skips; 2 our failures — Mladost no_cashable_line, Gonio no_nav_path; day P&L -$0.20; books $453.17), the Dec 8 nightly census on file, the Plan B switch landing HELD Dec 8 9:40 PM Calgary (sequence in flight after bet 473; deferred to the next at-rest gap, stakes re-derived then), the name-spacing identity fix landed Dec 8 evening, and Dec 9 morning: bet 478 Siarka WON +$0.28 after a correction (tracker latched the 1-0 half-time score as FT; true FT 3-0; 852-deferral starvation held Nakhon Pathom/Persebaya/Al Gottah; booked 9:04 AM Calgary, ladder reset to rung 1, books $453.45, record 16W-19L-9V), the Dec 9 pre-mortem + tradability forecast (0 NEVER flags, 11 no-history) + proofing on file, and the pre-slate checklist's RED queue line traced to the stale Siarka placed_pending signal row (bet booked; flip owed at rest). Prior update: Dec 8, 2026, ~9:35 AM Calgary time, by the daily overseer: the Dec 7 slate FINAL tally (10 decided: 2 placed, both half-wins — Wisla +$1.27 and Fiorentina +$1.02 after its 90+2' correction; day P&L +$2.29; books $453.37; two half-wins reset the ladder to rung 1, proved live), the Dec 7 nightly census on file, bet 467's settlement-starvation escalation (booked after correction; settle-loop cycling past its gate release is a named defect), the Dec 8 pre-mortem + tradability forecast (0 NEVER flags, 7 no-history) on file, and the owner-ordered Plan B switch (2 pots, 5 rungs, half-win resets under Plan B) commissioned for the Dec 8 post-slate gap — NOT yet in strategy_state at check time (still 9 rungs). Prior update: Dec 7, 2026, ~9:35 AM Calgary time, by the daily overseer: the
 Dec 6 slate FINAL tally (134 decided — the largest slate on record: 3 placed
 (Deltras −$0.40, Trento +$0.67, AEL −$0.20; slate P&L +$0.07), 8 correct
 skips, 123 our failures incl. 105 window_starved_shared — the arithmetic of
@@ -229,6 +229,16 @@ Proof it works (Dec 1, 2026): Bucaramanga v Deportivo Cali rehearsed to
   rule; the decision is made tonight, before the Dec 3 slate.** Until then, do not
   "fix" the cascade unilaterally, and do not land the built line-kind gate ahead of
   the decision — it would block the currently-permitted cascade.
+- **The remembered wager (proven Dec 10, 2026):** Bet365's stake field pre-fills with the
+  last stake typed by ANY drive (brink or production) and survives every selection clear
+  by app design — "slip cleared" has never meant "wager field cleared." Brink rehearsals
+  type a $1.00 test stake; on Dec 9 evening that residue aborted the Chivas W camp
+  (target $0.20, read `foreign_wager_1.00`). Rules: never run a completed $1.00 brink
+  drive ahead of a camp whose target stake differs; a camp's own staging dress
+  rehearsals re-prime the field to the camp's stake; the counted prefill clear has no
+  live proof and its sendkey legs die in flapping IME-dead phases (NoImeError) — the
+  recovery correctly refuses rather than bet on an unverified field. Full evidence:
+  `prefill_residue_investigation.md` in the goal hidden_files.
 - **Skip** a game if a second-half goal is scored before its window opens (judged from a
   halftime score snapshot).
 - **Time/date:** Calgary time, 12-hour clock, everywhere user-facing. If Imran's slips carry
@@ -312,6 +322,37 @@ Proof it works (Dec 1, 2026): Bucaramanga v Deportivo Cali rehearsed to
   user — can find it without Muse's workspace.
 
 ## 10. Current state snapshot
+
+_As of Dec 10, 2026, ~9:35 AM Calgary — BETTING LIVE (Dec 10 slate: 8 picks;
+Borac window_starved, Navbahor no_cashable_line, Chennaiyin correct goal
+skip so far; 5 pending: Al Faisaly 10:05 AM, Maccabi Yavne 11:55 AM,
+Al Diriyah 12:50 PM, Thun 3:20 PM, Ind. del Valle 7:20 PM Calgary;
+bankroll $453.60, app = ledger, drift $0, record 17W–19L–9V, bets max id
+484, ladder rung 1 re-based off $453.60, pot_seq_rungs 9 — Plan B switch
+still HELD under the owner's Dec 8 sequence hold; pre-slate checklist
+READY WITH WARNINGS on paper only — 0 GREEN, 8 YELLOW, 0 RED, every
+YELLOW an SSH transport timeout on the flaky Tailscale proxy path, with
+the settler substance verified by direct reads (0 open bets, 0 unbooked,
+no placed_pending signal rows anywhere); capture 24h 6.02% rejects
+(727/12,077), 0 unknowns, cumulative 4.3% with settle-churn still the
+largest bucket, sharpness retune still deferred (no PNG rows); stage
+times: fattest stage is now place stake_prefill_clear (median 6,856 ms,
+n=18), ahead of brink stake (6,381 ms); disk 85% on the shared box (DI
+scratch 21G — census before any prune), DI services all active, health
+all-ok):_
+- **Dec 9 slate FINAL (11 games): 2 placed, both won, 4 correct skips,
+  5 our failures — day P&L +$0.43.** Placed: bet 478 Siarka won +$0.28
+  (booked after the tracker-final correction) and bet 479 Palmeiras won
+  +$0.15 (Over 2.75 @ 2.5, final 2-1, FT→booked ~8 min). Correct skips
+  (2H goal before the window): PSIM, Kyoto, Slovan, Palermo. Our
+  failures: Renofa nav_budget_exhausted; Nakhon Pathom + Persebaya
+  settlement-gate-blocked and Al Gottah starved — all three downstream
+  of the bet 478 sequencing hold (852 deferrals); Chivas slip-stage
+  abort on the remembered-wager prefill (see §7 rule). Prediction
+  grading Dec 9: correct_miss 1, benign_goal_skip 2, false_alarm 2,
+  surprise_place 2 (Siarka + Palmeiras — predictor's stale NO), 
+  surprise_miss 3 (Nakhon, Persebaya, Chivas — all already-named
+  shapes; no new builder).
 
 _As of Dec 9, 2026, ~9:35 AM Calgary — BETTING LIVE (Dec 9 slate: 11 picks;
 bet 478 Siarka booked WON +$0.28 at 9:04 AM after the tracker-final
