@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark" />
 <meta name="dd-build" content="r82-20261122" />
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-<script>window.__BUILD="r110-20261210";(function(){function chk(){try{fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json();}).then(function(v){var k="dd_build_seen";if(v&&v.build&&v.build!==window.__BUILD&&sessionStorage.getItem(k)!==v.build){sessionStorage.setItem(k,v.build);location.reload();}}).catch(function(){});}catch(e){}}chk();setInterval(chk,300000);})();</script>
+<script>window.__BUILD="r111-20261211";(function(){function chk(){try{fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json();}).then(function(v){var k="dd_build_seen";if(v&&v.build&&v.build!==window.__BUILD&&sessionStorage.getItem(k)!==v.build){sessionStorage.setItem(k,v.build);location.reload();}}).catch(function(){});}catch(e){}}chk();setInterval(chk,300000);})();</script>
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="theme-color" content="#0a0a0c" />
 <meta name="mobile-web-app-capable" content="yes" />
@@ -1339,7 +1339,7 @@ b.addEventListener('pointerdown',skip);window.addEventListener('keydown',skip);}
         <div class="sr-head"><span>DI Quantum Core — executed &amp; settled</span><b id="splitExecLabel">—</b></div>
         <div class="split-bar"><i id="splitExec" style="width:0;background:linear-gradient(90deg,#8a6d1f,var(--gold))"></i></div>
       </div>
-      <p style="font-size:12.5px;color:var(--dim);line-height:1.6;margin:4px 0 0;position:relative;z-index:2">Layer one finds the games. Layer two filters them through the live gate — an early look from 60’ (Over T+1.0 above 2.00), then the 63–75’ window, lowest line first at odds of 1.65 or above — and only fires when every condition holds. The gap between the two layers is the discipline.</p>
+      <p style="font-size:12.5px;color:var(--dim);line-height:1.6;margin:4px 0 0;position:relative;z-index:2">Layer one finds the games. Layer two filters them through the live gate — prices are watched from 57’, but the strike lands only inside 73–75’, on one line only (Over T+0.5, one more goal) at odds of 1.65 or above — and only fires when every condition holds. The gap between the two layers is the discipline.</p>
     </section>
   </div>
   <div class="grid2">
@@ -1395,7 +1395,7 @@ b.addEventListener('pointerdown',skip);window.addEventListener('keydown',skip);}
 <section class="panel">
     <div class="panel-head"><h2>GATE <em>RECEIPTS</em> &mdash; WHY A BET FIRES</h2><span class="sub">FIVE CHECKS &middot; ALL MUST PASS &middot; ANY FAILURE = SKIP, POSTED WITH ITS REASON</span></div>
     <div class="gate" style="position:relative;z-index:2"><ul>
-      <li><span class="pass">CHECK</span><span><b>Clock in window</b> &mdash; an early look opens at 60&prime;: Over T+1.0 above 2.00 fires early. The main entry lands inside 63&ndash;75&prime; &mdash; later is chasing.</span></li>
+      <li><span class="pass">CHECK</span><span><b>Clock in window</b> &mdash; prices are watched from 57&prime;, but the bet fires only inside 73&ndash;75&prime;. Earlier is too soon; later is chasing.</span></li>
       <li><span class="pass">CHECK</span><span><b>One bet, next goal only</b> &mdash; exactly ONE bet per signal, on the NEXT second-half goal. Nothing else is chased.</span></li>
       <li><span class="pass">CHECK</span><span><b>Ranked by one-goal outcome</b> &mdash; lines run lowest first &mdash; Over T+0.5, then T+0.75, then T+1.0, all relative to the live score &mdash; and are ranked by what one more goal does to them: a line where one goal fully cashes (Over 2.5 at 2&ndash;0) is preferred over one where it half-cashes (Over 2.75). Push lines &mdash; Over 3.0 and above at 2&ndash;0, where one goal only pushes the stake back &mdash; are never taken.</span></li>
       <li><span class="pass">CHECK</span><span><b>Odds floor</b> &mdash; the live line must price at or above 1.65. Below the floor, the edge is gone and so are we.</span></li>
@@ -1407,7 +1407,7 @@ b.addEventListener('pointerdown',skip);window.addEventListener('keydown',skip);}
   <div class="method">
     <div class="step"><div class="num">01 · SIGNAL</div><h3>Alpha GOAL scans</h3><p>Imran's signal engine watches world football and fires only on its highest-conviction second-half goal setups.</p><div class="arr">➜</div></div>
     <div class="step"><div class="num">02 · PERCEIVE</div><h3>The neural core reads the phone</h3><p>An on-device neural core reads the live betting app through its accessibility tree — no cloud, no OCR guesswork — and reports exactly what's on screen as structured data.</p><div class="arr">➜</div></div>
-    <div class="step"><img loading="lazy" decoding="async" src="img/art-1.jpg" alt="Baby dragon, the executor" /><div class="num">03 · EXECUTE</div><h3>The baby dragon strikes</h3><p>ONE bet only, on the NEXT second-half goal. From 60’ an early look runs: Over T+1.0 above 2.00 fires on the spot. Otherwise the main window, 63–75’, goes lowest line first — Over T+0.5, then T+0.75, then T+1.0, relative to the live score (at 1–1 that’s Over 2.5, 2.5/3 and 3) — each at or above the 1.65 floor, and push lines, where one goal only returns the stake, are never taken. The phone places the bet at the ladder’s current rung, human-paced, gate-checked, abort-on-ambiguity.</p><div class="arr">➜</div></div>
+    <div class="step"><img loading="lazy" decoding="async" src="img/art-1.jpg" alt="Baby dragon, the executor" /><div class="num">03 · EXECUTE</div><h3>The baby dragon strikes</h3><p>ONE bet only, on the NEXT second-half goal. One line only: Over T+0.5 relative to the live score (at 1–2 that’s Over 3.5) — one more goal wins it in full, and no other line is ever taken. Prices are tracked from 57’, and the strike lands inside 73–75’ at or above the 1.65 floor. The phone places the bet at the ladder’s current rung, human-paced, gate-checked, abort-on-ambiguity.</p><div class="arr">➜</div></div>
     <div class="step"><img loading="lazy" decoding="async" src="img/art-2.jpg" alt="Adult dragon, the ledger keeper" /><div class="num">04 · REMEMBER</div><h3>The ledger forgets nothing</h3><p>Every signal, decision, placement and settlement is written to a permanent ledger. Wins reset the ladder. Losses climb it. The record on this page is that ledger, shown plain.</p></div>
   </div>
 </section>
@@ -1494,8 +1494,8 @@ var PLAN_A_STAKES=[6.19,7.28,15.84,34.48,49.49]; /* ADOPTED 2026-11-22 — Plan 
 var PLAN_PROFILES={
   conservative:{key:'conservative',label:'PLAN A',name:'CONSERVATIVE',n_pots:3,base:185.62,stakes:[6.19,7.28,15.84,34.48,49.49]},
   aggressive:{key:'aggressive',label:'PLAN B',name:'AGGRESSIVE',n_pots:2,base:278.43,stakes:[9.28,14.28,36.25,92.02,120.00]},
-  /* RECOVERY9 (owner directive 2026-12-04): nine-rung whole-roll recovery ladder. The stakes below are only a first-paint fallback at the adoption balance -- whenever the feed carries system_status.ladder_stakes (the staking engine's own derived schedule), planStakes renders THAT, so the stairs always show the engine's live stakes. */
-  recovery9:{key:'recovery9',label:'RECOVERY 9',name:'AGGRESSIVE · 9-RUNG RECOVERY',n_pots:1,base:451.95,stakes:[0.20,0.40,1.02,2.60,6.60,16.75,42.51,107.92,273.95]}
+  /* RECOVERY ladder (owner directive 2026-12-11): seven-rung whole-roll recovery ladder; the profile key stays 'recovery9' because the engine's books carry that name. The stakes below are only a first-paint fallback at the adoption balance -- whenever the feed carries system_status.ladder_stakes (the staking engine's own derived schedule), planStakes renders THAT, so the stairs always show the engine's live stakes. */
+  recovery9:{key:'recovery9',label:'RECOVERY 7',name:'AGGRESSIVE · 7-RUNG RECOVERY',n_pots:1,base:453.63,stakes:[1.63,2.60,6.60,16.75,42.53,107.96,274.05]}
 };
 function activePlan(){
   var ss=(typeof PAYLOAD!=='undefined'&&PAYLOAD&&PAYLOAD.system_status)?PAYLOAD.system_status:{};
