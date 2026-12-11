@@ -1361,7 +1361,7 @@ b.addEventListener('pointerdown',skip);window.addEventListener('keydown',skip);}
     <p class="sealed-sub" id="sysIncident" style="margin-top:10px"></p>
   </section>
 <div class="rail-row rail-left"><figure class="rail" style="background-image:url(banner_phoenix.jpg);background-size:cover;background-position:center 30%"><img src="banner_phoenix.jpg" alt="Phoenix with circuit-board feathers and emerald-gold flames rising on a black background" loading="eager"/><video class="band-vid" autoplay muted loop playsinline preload="auto" poster="banner_phoenix.jpg" src="banner_phoenix.mp4" data-src="banner_phoenix.mp4" aria-hidden="true"></video><figcaption>PHOENIX WATCH &middot; SELF-HEALING CORE</figcaption></figure><div class="rail-main"><div class="panel tele glass">
-      <div class="panel-head"><h2>SYSTEM <em>TELEMETRY</em></h2><span class="sub">HETZNER · 8GB NODE</span></div>
+      <div class="panel-head"><h2>SYSTEM <em>TELEMETRY</em></h2><span class="sub">HETZNER · 16GB NODE</span></div>
       <div class="tele-grid">
         <div><div class="tk">Agent uptime</div><div class="tv" id="teleUptime">—</div></div>
         <div><div class="tk">Loop latency</div><div class="tv" id="teleLatency">—</div></div>
@@ -1397,9 +1397,9 @@ b.addEventListener('pointerdown',skip);window.addEventListener('keydown',skip);}
     <div class="gate" style="position:relative;z-index:2"><ul>
       <li><span class="pass">CHECK</span><span><b>Clock in window</b> &mdash; prices are watched from 57&prime;, but the bet fires only inside 70&ndash;75&prime;. Earlier is too soon; later is chasing.</span></li>
       <li><span class="pass">CHECK</span><span><b>One bet, next goal only</b> &mdash; exactly ONE bet per signal, on the NEXT second-half goal. Nothing else is chased.</span></li>
-      <li><span class="pass">CHECK</span><span><b>Ranked by one-goal outcome</b> &mdash; lines run lowest first &mdash; Over T+0.5, then T+0.75, then T+1.0, all relative to the live score &mdash; and are ranked by what one more goal does to them: a line where one goal fully cashes (Over 2.5 at 2&ndash;0) is preferred over one where it half-cashes (Over 2.75). Push lines &mdash; Over 3.0 and above at 2&ndash;0, where one goal only pushes the stake back &mdash; are never taken.</span></li>
+      <li><span class="pass">CHECK</span><span><b>One line only</b> &mdash; Over T+0.5 relative to the live score &mdash; the only line ever taken. One more goal cashes it in full; there is no second line, no ranking and no substitute.</span></li>
       <li><span class="pass">CHECK</span><span><b>Odds floor</b> &mdash; the live line must price at or above 1.65. Below the floor, the edge is gone and so are we.</span></li>
-      <li><span class="pass">CHECK</span><span><b>Ladder stake verified</b> &mdash; the stake is read off the conservative ladder &mdash; Plan A, three pots &mdash; by deterministic code. The neural core never touches the money math.</span></li>
+      <li><span class="pass">CHECK</span><span><b>Ladder stake verified</b> &mdash; the stake is read off the live recovery ladder &mdash; seven rungs, the whole bankroll as one ladder &mdash; by deterministic code. The neural core never touches the money math.</span></li>
     </ul>
     <p style="font-size:12.5px;color:var(--dim);line-height:1.6;margin:12px 0 0">Every card in the BETS tab carries the receipt from its own placement &mdash; the same five checks, stamped at the moment the bet fired. A skip is a receipt too: the failed check is the reason posted.</p></div>
   </section>
@@ -2159,7 +2159,7 @@ function renderLadder(){
   var lt=document.getElementById('ladderText');
   if(lt){
     if(plan.key==='recovery9'){
-      lt.innerHTML='The nine-rung recovery ladder \u2014 owner directive Dec 4: the <b style="color:var(--bone)">whole bankroll</b> is one ladder of <b style="color:var(--bone)"><span id="ladderBase">'+fmtM(pot)+'</span></b> \u2014 no pot split, nothing held back. Rung 1 is the 20-cent Bet365 minimum; every rung is sized so a win at the 1.65 floor recovers all prior losses in the sequence plus ~6 cents, and stakes re-derive off the live balance. A win resets to rung 1. A full blow-up \u2014 nine straight losses \u2014 costs <b style="color:var(--bone)"><span id="ladderCap"></span></b> and the ladder restarts at rung 1: known before the first bet is ever placed.';
+      lt.innerHTML='The seven-rung recovery ladder \u2014 owner directive Dec 11: the <b style="color:var(--bone)">whole bankroll</b> is one ladder of <b style="color:var(--bone)"><span id="ladderBase">'+fmtM(pot)+'</span></b> \u2014 no pot split, nothing held back. Rung 1 is $1.63; every rung is sized so a win at the 1.65 floor recovers all prior losses in the sequence plus ~6 cents, and stakes re-derive off the live balance. A win resets to rung 1. A full blow-up \u2014 seven straight losses \u2014 costs <b style="color:var(--bone)"><span id="ladderCap"></span></b> and the ladder restarts at rung 1: known before the first bet is ever placed.';
     } else if(plan.key==='aggressive'){
       lt.innerHTML='The aggressive ladder — Plan B: the roll splits into <b style="color:var(--bone)">2 pots of <span id="ladderBase">'+fmtM(pot)+'</span></b> — one pot in play, one held untouched in reserve. Stakes are sized to fully recover at the 1.65 floor through rung 4, re-base off the active pot as it grows, and a win resets to rung 1. A full bust — five straight losses — costs <b style="color:var(--bone)"><span id="ladderCap"></span></b> and stops everything: known before the first bet is ever placed.';
     } else {
@@ -2794,7 +2794,7 @@ window.renderGameHistory=renderGameHistory;
 
 /* ================= STRATEGIES ================= */
 var STRATS=[
- {id:'2h',name:'Second-Half Goals',market:'Next 2H goal · ONE bet only · live window 63–75\' · odds at or above 1.65 · ranked by one-goal outcome',min_odds:1.65,max_odds:2.50,line_rule:'one-goal-outcome',status:'LIVE',bcls:'live',alloc:GROSS_BANKROLL,pnl:TOTAL_PNL,wr:WR,count:BETS.length,rung:CUR_RUNG,wins:WINS,losses:BETS.filter(function(b){return b.res==='L'}).length,voids:BETS.filter(function(b){return b.res==='V'}).length,tint:'#39ff6a',spark:equity},
+ {id:'2h',name:'Second-Half Goals',market:'Next 2H goal · ONE bet only · fires 70–75\' · odds at or above 1.65 · one line only — Over 0.5',min_odds:1.65,max_odds:2.50,line_rule:'one-goal-outcome',status:'LIVE',bcls:'live',alloc:GROSS_BANKROLL,pnl:TOTAL_PNL,wr:WR,count:BETS.length,rung:CUR_RUNG,wins:WINS,losses:BETS.filter(function(b){return b.res==='L'}).length,voids:BETS.filter(function(b){return b.res==='V'}).length,tint:'#39ff6a',spark:equity},
  {id:'o25',name:'Over 2.5 Correlation',market:'Pregame Over 2.5 · Imran strategy #2',status:'IN DEV',bcls:'dev',alloc:0,pnl:0,wr:null,count:0,rung:null,tint:'#b6ff3d',spark:null,note:'Execution path in development — slots in as its own bankroll slice when it ships.'},
  {id:'kx',name:'Kalshi Cross-Reference',market:'Prediction markets · signal validation & best-price routing',status:'LOCKED',bcls:'lock',alloc:0,pnl:0,wr:null,count:0,rung:null,tint:'#2affd5',spark:null,note:'Panel wired below — activates when Kalshi routing is enabled.'}
 ];
@@ -2820,7 +2820,7 @@ function renderStratCards(){
       +'<div class="sc-stats"><div><div class="k">BANKROLL SLICE</div><div class="v">'+fmtM(s.alloc)+'</div></div>'
       +'<div><div class="k">P&amp;L</div><div class="v '+(s.pnl>=0?'pos':'neg')+'">'+(s.hasData||s.count||s.pnl?fmtS(s.pnl):'—')+'</div></div>'
       +'<div><div class="k">WIN RATE</div><div class="v">'+(s.wr===null?'—':s.wr.toFixed(1)+'%')+'</div></div>'
-      +'<div><div class="k">RUNG</div><div class="v">'+(s.rung===null?'—':s.rung+' / 6')+'</div></div>'
+      +'<div><div class="k">RUNG</div><div class="v">'+(s.rung===null?'—':s.rung+' / 7')+'</div></div>'
       +'<div><div class="k">RECORD</div><div class="v">'+(typeof s.wins==='number'?(s.wins||0)+'W · '+(s.losses||0)+'L · '+(s.voids||0)+'P':'—')+'</div></div></div>'
       +(s.start_date?'<div class="sc-since">RUNNING SINCE <b>'+esc(fmtStartDate(s.start_date))+'</b>'+(typeof s.days_running==='number'?' · DAY <b>'+s.days_running+'</b>':'')+'</div>':'')
       +sparkSVG(s.spark,s.tint)
