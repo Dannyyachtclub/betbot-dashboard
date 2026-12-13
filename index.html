@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark" />
 <meta name="dd-build" content="r82-20261122" />
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-<script>window.__BUILD="r111-20261211";(function(){function chk(){try{fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json();}).then(function(v){var k="dd_build_seen";if(v&&v.build&&v.build!==window.__BUILD&&sessionStorage.getItem(k)!==v.build){sessionStorage.setItem(k,v.build);location.reload();}}).catch(function(){});}catch(e){}}chk();setInterval(chk,300000);})();</script>
+<script>window.__BUILD="r112-20261212";(function(){function chk(){try{fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json();}).then(function(v){var k="dd_build_seen";if(v&&v.build&&v.build!==window.__BUILD&&sessionStorage.getItem(k)!==v.build){sessionStorage.setItem(k,v.build);location.reload();}}).catch(function(){});}catch(e){}}chk();setInterval(chk,300000);})();</script>
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="theme-color" content="#0a0a0c" />
 <meta name="mobile-web-app-capable" content="yes" />
@@ -5893,10 +5893,17 @@ function bannerScoreHTML(seg, totalText, clockText, windowLive, force){
     var games=(iv.slate_board&&iv.slate_board.games)||[];
     var nxt=games.filter(function(g){return g.status_plain==='Waiting'||g.status_plain==='Camping now'})[0];
     if(nxt){
-      document.getElementById('glanceNext').textContent=nxt.game;
       var m=/(\d+):(\d+)\s*(AM|PM)/.exec(nxt.window_open_calgary||'');
+      document.getElementById('glanceNext').textContent=nxt.game+(m?(' · WINDOW '+m[1]+':'+m[2]+' '+m[3]+' CALGARY'):'');
       if(m){ var hh=(parseInt(m[1])%12)+(m[3]==='PM'?12:0);
-        nextAt=new Date(iv.slate_board.date_calgary+'T'+String(hh).padStart(2,'0')+':'+m[2]+':00-06:00').getTime(); }
+        nextAt=new Date(iv.slate_board.date_calgary+'T'+String(hh).padStart(2,'0')+':'+m[2]+':00-06:00').getTime();
+        /* Post-midnight windows (e.g. 12:20 AM) belong to the small
+           hours of the NEXT Calgary day, not the slate's date: dated
+           with the slate day, the target lands ~24h in the past and
+           the countdown sits at 00m 00s while the game is still an
+           hour away. A Waiting game's window is never in the past —
+           roll it forward a day. (Owner report, 2026-12-12.) */
+        if(nxt.status_plain==='Waiting' && nextAt<=Date.now()) nextAt+=24*3600*1000; }
       if(!cdTimer) cdTimer=setInterval(tickCd,1000);
       tickCd();
     } else { document.getElementById('glanceNext').textContent='No more games today'; document.getElementById('glanceCountdown').textContent=''; nextAt=null; }
