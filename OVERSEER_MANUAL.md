@@ -195,6 +195,24 @@ Proof it works (Dec 1, 2026): Bucaramanga v Deportivo Cali rehearsed to
 ## 7. Rules that travel
 
 - **One betting instance ever.** Two instances would double-place bets.
+- **The ladder — $5 OPEN LADDER LAW (owner directive Dec 17, 2026, ~12:05 AM
+  Calgary: "Start with 5 dollar min bet, have it win more than our lost each
+  rung up. Go as many rungs as possible"):** every sequence starts at rung 1
+  with a stake of exactly **$5.00**. Each later rung is solved at fire time
+  off the sequence's actual booked losses at the taken price:
+  stake = (sequence_losses + $0.50) / (price − 1) — a win at any rung recovers
+  every sequence loss plus the standing $0.50 margin. There is **no rung
+  cap**: the ladder climbs while the next rung's full stake fits the
+  bankroll in hand; the first rung that cannot be funded in full **busts**
+  the sequence (it closes and re-bases; the next sequence starts again at
+  $5.00) — **never a partial rung**. Open-law sequences stamp
+  pot_seq_rungs = −1 (staking.RECOVERY_OPEN_STAMP, a law marker, not a
+  count). At $457.35 the fundable ladder is 5 rungs at 1.65
+  ($5.00/$8.46/$21.48/$54.52/$138.41), 6 at 1.80, 7 at 2.00. Sequences
+  opened under earlier laws (9-rung pinned, 7-rung natural) keep their
+  stamped cap and derivation bit-for-bit. Supersedes the Dec 11 seven-rung
+  law and the Dec 13 margin law's table derivation (the $0.50 margin itself
+  stands, now solved at the taken price instead of the floor).
 - Price minimum **1.65 under every line**, no upper limit. Stakes from the ladder,
   recalculated from current bankroll after every change. **Zone 1 — HELD,
   NOT LIVE (owner order Dec 16, 2026, evening voice call: "don't do zone one
@@ -342,6 +360,8 @@ Proof it works (Dec 1, 2026): Bucaramanga v Deportivo Cali rehearsed to
   user — can find it without Muse's workspace.
 
 ## 10. Current state snapshot
+
+_As of Dec 17, 2026, ~12:15 AM Calgary — **$5 OPEN LADDER LAW LANDED** in the overnight gap (owner directive ~12:05 AM Calgary; the law text is in §7). Build in `scratch/ladder5_build`; bench 19/19: the solver reproduces the reference tables exactly (at $457.35 — 1.65: 5 rungs $5.00/$8.46/$21.48/$54.52/$138.41, total risk $227.87, $229.48 left after a full bust; 1.80: 6 rungs, $316.66; 2.00: 7 rungs, $351.50), a 400-pair price/balance grid, the fundability boundary to the cent ($13.46 funds rung 2 exactly, $13.45 busts), win-at-rungs-1–6 close-and-rebase, the Dec 16 sequence shapes replayed (rung 1 $5.00; a $5.00 loss prices rung 2 at $8.46 @1.65 and the win nets exactly +$0.50), settle_fast cursor-mirror agreement over 60 random walks, legacy 7/9-rung parity bit-for-bit, and migration from the exact live row. Landing: pair cycled together once (backups `.bak-ladder5-20261217T061230Z`), installed md5s equal the benched build, dashboard-live cycled after; books IDENTICAL — 572 bets, bankroll $457.35, leg 0 / cl 0 / sl 0.0, pending-signals hash unchanged (776 rows, no expiry trap); the only state change is the law stamp itself: pot_seq_rungs 7 → −1. First-minutes audit clean (boot + session-verified + Kasem Bundit pre-arrival staging only). **Live law read back from the running code: Over 0.5 only, minutes 70–75 (TRIAL_FIRE_BAND (70, 75)), floor 1.65, ALLOWED_DELTAS (0.5,) — and the $5 open ladder: rung 1 $5.00 at any price; rung 2 after a $5.00 loss solves $8.46 @1.65 / $6.88 @1.80 / $5.50 @2.00. The site publishes the open ladder (ladder_stakes [5.0, 8.46, 21.48, 54.52, 138.41], next stake $5.00). Zone 1 stays HELD; the 70–72 question stays the owner's, untouched.** One honest note: the engine prices live rungs off booked (cent-rounded) losses while the published table derives from exact losses — a deep rung can differ by a cent between the two views; the booked money is the truth. Full record: `hidden_files/ladder_5dollar_landing_2026-12-17.md`._
 
 _As of Dec 16, 2026, ~7:31 PM Calgary — **ZONE 1 HELD BY OWNER ORDER** (voice call, the same evening it landed): "don't do zone one yet" — he wants the whole 60'+ span studied as a dynamic three-line (0.5 / 0.75 / 1.0) window first. Stand-down executed the same night under the change protocol: live Zone 1 fire count verified **0** from the events table before anything was touched (it landed after the slate drained and never fired); status log posted (note + paused → fix_landed → resumed); the 7 landing files reverted to the exact pre-landing code from `scratch/zone1_build/landing_backup/` (every md5 matches the landing record's base) and the landed Zone 1 files preserved in `scratch/zone1_build/hold_backup_20261216/`; betbot + betbot-responder restarted together once, both active. Books IDENTICAL before/after — 572 bets, bankroll $457.35, leg 0 / cl 0 / sl 0.0, pending-signals hash unchanged (766 rows, 0 in pending status — no expiry trap); first-minutes audit clean (boot + keepalive events only, journal error scan 0). **Live law read back from the running code: Over 0.5 only, minutes 70–75, floor 1.65, seven-rung ladder — TRIAL_FIRE_BAND (70, 75), ALLOWED_DELTAS (0.5,), no ZONE1 constants anywhere in production; stored windows back to the pre-landing open formula.** rules.yaml `timing.zone1` now records `live_enabled: false`, with the review trigger (15 live fires) and the events-table counter kept for any future trial. The two-zone text in the landing entry below stands as the historical record of the day. Analysis of the dynamic window continues on paper; any future Zone 1 adoption is a fresh owner decision. Full hold record: `hidden_files/zone1_hold_2026-12-16.md`._
 
