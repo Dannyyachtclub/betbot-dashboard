@@ -102,7 +102,7 @@ reports, the site, scheduling — runs on **Calgary time, 12-hour clock**.
 | Loop | Cadence | What it does |
 |---|---|---|
 | Discord intake | continuous poll | betbot reads #signals (cursor in `discord_cmd_cursor.json`), parses with betbot-qwen, queues games |
-| Execution / camping | per game | camps minute 63–75, places at ≥ 1.65, one bet per game, ladder stake |
+| Execution / camping | per game | camps from ~minute 55 under the TWO-ZONE law (Dec 16, 2026): Zone 1 at 60–62 on Over T+1.0 at ≥ 1.75 while at the HT baseline, else Zone 2 at 70–75 on Over 0.5 at ≥ 1.65; one bet per game, ladder stake |
 | Keepalive | ~1 min cycle | holds Bet365 in the phone foreground ("browsed to live" / "my bets" taps), foreground standdown + idle relaunch when the launcher intrudes |
 | Heartbeat | hourly | "Alive and all good" to #status; bankroll / pnl_today / queued to the event log |
 | Dashboard exporter | ~15–60 s | `betbot-dashboard-live` pushes `dashboard.json` to the data repo |
@@ -196,7 +196,21 @@ Proof it works (Dec 1, 2026): Bucaramanga v Deportivo Cali rehearsed to
 
 - **One betting instance ever.** Two instances would double-place bets.
 - Price minimum **1.65 under every line**, no upper limit. Stakes from the ladder,
-  recalculated from current bankroll after every change.
+  recalculated from current bankroll after every change. **Zone 1 exception
+  (owner ruling Dec 16, 2026):** minutes 60–62, the Over T+1.0 line (one more
+  goal pushes, two win) at **≥ 1.75**, only while the game is at its HT-proven
+  baseline; a Zone 1 fire consumes the game (never both zones). **Push rule:**
+  a Zone 1 bet with exactly one goal after entry settles VOID — stake back,
+  ladder rung frozen, sequence neither advances nor resets.
+- **Zone 1 REVIEW TRIGGER (owner, Dec 16, 2026):** Zone 1 is a GRADED LIVE
+  TRIAL (widened in-sample record 5W–6V–6L, −0.13 units — not a proven edge).
+  After **15 live Zone 1 fires**, report Zone 1's live unit P&L as its own
+  line in the morning report; if negative at 15 fires, the law returns to the
+  owner with the full fire table. The counter lives in the ledger events
+  table: a live Zone 1 fire is a non-aborted, non-pending bet whose
+  signal_id carries a `camp_early_look` event with `"zone": 1` in its detail;
+  unit P&L = SUM(pnl/stake) over those bets once settled (full SQL in the
+  Dec 16 §10 entry).
 - A bet counts as real only with a **placement receipt AND a matching balance movement**.
   **Sequencing law (AMENDED by user directive, Dec 1, 2026):** the next bet may proceed
   once the previous outcome is **proven** — a proven loss, or a proven standing goal for
@@ -322,6 +336,8 @@ Proof it works (Dec 1, 2026): Bucaramanga v Deportivo Cali rehearsed to
   user — can find it without Muse's workspace.
 
 ## 10. Current state snapshot
+
+_As of Dec 16, 2026, ~5:55 PM Calgary — **ZONE 1 LANDED** in the post-slate gap (owner adopted Dec 16 ~9:49 AM "Do what you suggest"; confirmed ~10:54 AM after the Law Replay: "Land Zone 1 tonight — graded live, reviewed after 15 fires"). The two-zone law is LIVE: Zone 1 fires minutes 60–62 on Over T+1.0 at ≥ 1.75 while at the HT-proven baseline (one bet per game — a Zone 1 fire consumes the game); Zone 2 (70–75, Over 0.5, ≥ 1.65) unchanged when Zone 1 doesn't fire; push rule in code and rules.yaml (exactly one goal after entry on the integer line = VOID, stake back, rung frozen; field-proven push release added beside the field-loss release). Bench before landing: Dec 6–10 reconstruction replay reproduces R4b's exact 4 fires (PSM 62' @2.55, Kyoto 62' @2.50, Siarka 61' @1.75, Palermo 62' @2.10) with Zone 2's fires untouched; Dec 11–15 replay changes no Zone 2 outcome (8 Zone 1 price-record candidates hand-checked: 5 push / 3 loss / 0 win on finals); push-rule suite 42/42 (the bench caught and fixed a real bug — the field-void consumption event was missing from the tracker whitelist, so the one-shot release would never have latched). Landing verification: production md5s matched the build base (no rebase); 7 files copied (signals, line_rule, flow, smart, live_outcome, runner, rules.yaml); betbot + betbot-responder restarted together once, both active; books IDENTICAL before/after — 572 bets, bankroll $457.35, leg 0 / consecutive_losses 0 / sequence_losses 0.0, pending-signals hash unchanged (766 rows, no expiry trap — 0 rows were in pending status); first-minutes audit clean (boot events only, no expiries/placements/errors); live law read back from production (ZONE1_BAND (60,62), floor 1.75; stored windows now open 10 min earlier, close unchanged). **Honest grading frame: Zone 1 is a graded live trial — the widened in-sample record is 5W–6V–6L, −0.13 units (Law Replay §13, 499 camps), NOT the Dec-10 4–0; first live fires grade against that expectation.** **Review trigger: at 15 live Zone 1 fires the morning report carries Zone 1's live unit P&L as its own line; if negative, the law returns to the owner with the fire table.** The counter (run against `/root/betbot/ledger.db`): fire count = `SELECT COUNT(DISTINCT b.id) FROM bets b JOIN events e ON e.event='camp_early_look' AND e.detail LIKE '%"zone": 1%' AND e.detail LIKE '%"signal": "' || b.signal_id || '"%' WHERE b.status NOT IN ('aborted','pending_placement')`; unit P&L = the same join with `COALESCE(SUM(b.pnl/b.stake),0)` and `b.status IN ('won','lost','void','half_won','half_lost')`. Zone 1 live fire count at landing: **0**. Full landing record: `hidden_files/zone1_landing_2026-12-16.md`; build tree + pre-landing backups under `/root/betbot/scratch/zone1_build/`._
 
 _As of Dec 16, 2026, ~9:35 AM Calgary — BETTING LIVE (Dec 16 slate: 8 main + 1 added picks, all queued normally; 3 decided — bet 562 Gamba Osaka WON +$0.87, Ho Chi Minh skipped after arrival churn, bet 564 Odisha FC PLACED and OPEN (Over 1.5 @ 1.65, $1.20, losing as it stands 0-1 at last live read); 6 pending from Al Shabab 10:05 AM to Mineros Potosi 6:20 PM Calgary; bankroll $455.64, app = ledger, drift $0, with bet 564's $1.20 stake in play (settled value $456.84), record 29W–27L–9V by direct ledger count, bets max id 564, ladder rung 1 under the Dec 13 margin law (next stake $1.20, pot_seq_rungs 7); pre-slate checklist READY WITH WARNINGS — 7 GREEN, 1 YELLOW (disk 72% + swap in use + 11 OOM kills today, shared box), 0 RED; capture 24h ~4.0% rejects, 0 unknowns, sharpness retune still deferred (only 3 PNG rows in 24h); stage times: fattest stage remains place stake (median 9,410 ms, Dec 14 placements); disk 72%):_
 - **Dec 15 slate FINAL (10 games): 1 placed and won, 1 correct skip, 8 our failures — slate P&L +$0.81.** Placed: bet 556 Hapoel Bnei Musmus won +$0.81 (final 2-0, booked ~34 min after placement). Correct skip: Nagaland United (2H goal before the window). Our failures: Maccabi Nujeidat + Hapoel Hadera + Ironi Ashdod + Barrow nav_budget_exhausted; Academico Viseu U23 pre-camp abort; CE Europa no_cashable_line; Doncaster window_starved; Cove Rangers section never established (PARK CHURN named live). Plus, off-slate: rehearsal-accident bet 561 America de Cali lost −$0.20 (real bet placed by a brink banner tap Dec 15 evening; [BROKEN FOUND] named; provisional win withdrawn on a chalked-off goal, nothing booked on it; booked lost from the bot's own record). No starvation escalation, no audit mismatch on Dec 15. Prediction grading Dec 15: correct_placed 1, correct_miss 5, benign_goal_skip 1, surprise_miss 2 (Academico, Doncaster — already-named shapes); Maccabi had no stored prediction.
