@@ -341,7 +341,7 @@ body[data-furnace="2"] .rung.now .trail,body[data-furnace="3"] .rung.now .trail{
 body[data-furnace="2"] .rung.now,body[data-furnace="3"] .rung.now{border-color:#ff6a2a;background:rgba(255,90,42,.08);box-shadow:0 0 18px rgba(255,90,42,.2)}
 body[data-furnace="2"] .rung.now::after,body[data-furnace="3"] .rung.now::after{background:#ff6a2a;color:#1c0700}
 
-/* stake stairs — sideways slide (owner request 2026-12-05): the nine-rung bar
+/* stake stairs — sideways slide (owner request 2026-12-05): the rung bar
    staircase in The Real Numbers is wider than the panel, so it rides in its own
    horizontal scroller — native swipe on touch, pointer drag on desktop, edge
    fades as the only scroll hint. */
@@ -1272,9 +1272,9 @@ b.addEventListener('pointerdown',skip);window.addEventListener('keydown',skip);}
       <div class="risk-rows" id="riskRows"></div>
     </section>
     <section class="panel">
-      <div class="panel-head"><h2>THE <em>LADDER</em></h2><span class="sub" id="ladderSub">CONSERVATIVE · 3 POTS · NEVER EMOTIONAL</span></div>
+      <div class="panel-head"><h2>THE <em>LADDER</em></h2><span class="sub" id="ladderSub">$5 START · RECOVERY LADDER · AS MANY RUNGS AS THE ROLL FUNDS · WHOLE ROLL · NO SPLIT · NEVER EMOTIONAL</span></div>
       <div class="ladder" id="ladder"></div>
-      <p id="ladderText" style="font-size:12.5px;color:var(--dim);line-height:1.6;margin:16px 0 0;position:relative;z-index:2">The conservative ladder — Plan A, adopted Nov 22: the roll splits into <b style="color:var(--bone)">3 pots of <span id="ladderBase">$185.62</span></b> — one pot in play, two held untouched in reserve. Stakes re-base off the active pot as it grows, and a win resets to rung 1. A full bust — five straight losses — costs <b style="color:var(--bone)"><span id="ladderCap">$113.28</span></b> and stops everything: known before the first bet is ever placed.</p>
+      <p id="ladderText" style="font-size:12.5px;color:var(--dim);line-height:1.6;margin:16px 0 0;position:relative;z-index:2">The $5 recovery ladder — owner directive Dec 17: the <b style="color:var(--bone)">whole bankroll</b> is one ladder of <b style="color:var(--bone)"><span id="ladderBase">$453.63</span></b> — no pot split, nothing held back. Every sequence opens at $5.00, and each rung after that is sized at the price actually taken to win back everything the sequence has lost, plus 50 cents. There is no fixed rung count — the ladder climbs until the roll can no longer fund the next rung in full, and a win restarts the sequence at $5. The stairs below are this ladder priced at the 1.65 floor on the current roll: <b style="color:var(--bone)">5 rungs</b>, with <b style="color:var(--bone)"><span id="ladderCap">$227.87</span></b> at risk if every rung loses. At higher prices the same roll funds more rungs — <b style="color:var(--bone)">7 at 2.00</b>.</p>
       <div id="ladderRecovery" style="position:relative;z-index:2"></div>
       <details class="altplan" id="altPlan"><summary id="altPlanSummary">SAVED ALTERNATIVE — PLAN B · AGGRESSIVE (2 POTS)</summary><p id="altPlanText">Kept on the shelf for a future switch — not the live strategy. The roll splits into <b>2 pots of $278.43</b>; stakes $9.28 · $14.28 · $36.25 · $92.02 · $120.00, sized to fully recover at the 1.65 floor through rung 4. One bust costs <b>$271.83</b>, and pot 2 unlocks only after pot 1 busts <i>and</i> a deliberate re-decision — two busts end the programme.</p></details>
     </section>
@@ -1399,7 +1399,7 @@ b.addEventListener('pointerdown',skip);window.addEventListener('keydown',skip);}
       <li><span class="pass">CHECK</span><span><b>One bet, next goal only</b> &mdash; exactly ONE bet per signal, on the NEXT second-half goal. Nothing else is chased.</span></li>
       <li><span class="pass">CHECK</span><span><b>One line only</b> &mdash; Over T+0.5 relative to the live score &mdash; the only line ever taken. One more goal cashes it in full; there is no second line, no ranking and no substitute.</span></li>
       <li><span class="pass">CHECK</span><span><b>Odds floor</b> &mdash; the live line must price at or above 1.65. Below the floor, the edge is gone and so are we.</span></li>
-      <li><span class="pass">CHECK</span><span><b>Ladder stake verified</b> &mdash; the stake is read off the live recovery ladder &mdash; seven rungs, the whole bankroll as one ladder &mdash; by deterministic code. The neural core never touches the money math.</span></li>
+      <li><span class="pass">CHECK</span><span><b>Ladder stake verified</b> &mdash; the stake is read off the live recovery ladder &mdash; $5 start, every rung solved at the price taken, no fixed rung count, the whole bankroll as one ladder &mdash; by deterministic code. The neural core never touches the money math.</span></li>
     </ul>
     <p style="font-size:12.5px;color:var(--dim);line-height:1.6;margin:12px 0 0">Every card in the BETS tab carries the receipt from its own placement &mdash; the same five checks, stamped at the moment the bet fired. A skip is a receipt too: the failed check is the reason posted.</p></div>
   </section>
@@ -1660,8 +1660,10 @@ function renderMilestone(p,animate){
 /* ================= FURNACE / HELL MODE ================= */
 var FURNACE_NAMES=['L0 · HEAVEN','L1 · COOLING','L2 · EMBER CORE','L3 · FULL FURNACE'];
 function recoveryLine(p){
-  var rung=Math.max(1,Math.min(5,p.current_rung||CUR_RUNG));
-  var stake=planStakes(activePlan(),planPot(activePlan()))[rung-1];
+  var rung=Math.max(1,p.current_rung||CUR_RUNG);
+  var ss=(p&&p.system_status)||{};
+  var stakes=planStakes(activePlan(),planPot(activePlan()));
+  var stake=(activePlan().key==='recovery9'&&typeof ss.live_next_stake==='number')?ss.live_next_stake:stakes[Math.min(rung,stakes.length)-1];
   return 'QUEST · RUNG '+rung+' → RECOVER '+fmtM(p.drawdown)+' — A WIN AT '+fmtM(stake)+' NETS '+fmtM(stake*0.65)+' AT THE 1.65 FLOOR AND KEEPS THE SEQUENCE GREEN';
 }
 function renderFurnace(p){
@@ -2532,7 +2534,7 @@ function betCardHTML(b){
     +'<div><div class="dk">Odds</div><div class="dv">'+(+b.odds||0).toFixed(2)+'</div></div>'
     +'<div><div class="dk">Stake</div><div class="dv">'+fmtM(+b.stake||0)+'</div></div>'
     +'<div><div class="dk">Returned</div><div class="dv">'+fmtM((+b.stake||0)+(+b.pnl||0))+'</div></div>'
-    +'<div><div class="dk">Ladder rung</div><div class="dv">Rung '+(b.rung||1)+' of 6</div></div>'
+    +'<div><div class="dk">Ladder rung</div><div class="dv">Rung '+(b.rung||1)+'</div></div>'
     +'<div><div class="dk">Result</div><div class="dv">'+lbl+'</div></div>'
     +'<div><div class="dk">Final score</div><div class="dv">'+(scoreTxt||'—')+'</div></div>'
     +'<div><div class="dk">Placed</div><div class="dv">'+(b.min||'—')+'\' · 2nd half</div></div></div>'
@@ -2824,7 +2826,7 @@ function renderStratCards(){
       +'<div class="sc-stats"><div><div class="k">BANKROLL SLICE</div><div class="v">'+fmtM(s.alloc)+'</div></div>'
       +'<div><div class="k">P&amp;L</div><div class="v '+(s.pnl>=0?'pos':'neg')+'">'+(s.hasData||s.count||s.pnl?fmtS(s.pnl):'—')+'</div></div>'
       +'<div><div class="k">WIN RATE</div><div class="v">'+(s.wr===null?'—':s.wr.toFixed(1)+'%')+'</div></div>'
-      +'<div><div class="k">RUNG</div><div class="v">'+(s.rung===null?'—':s.rung+' / 7')+'</div></div>'
+      +'<div><div class="k">RUNG</div><div class="v">'+(s.rung===null?'—':s.rung)+'</div></div>'
       +'<div><div class="k">RECORD</div><div class="v">'+(typeof s.wins==='number'?(s.wins||0)+'W · '+(s.losses||0)+'L · '+(s.voids||0)+'P':'—')+'</div></div></div>'
       +(s.start_date?'<div class="sc-since">RUNNING SINCE <b>'+esc(fmtStartDate(s.start_date))+'</b>'+(typeof s.days_running==='number'?' · DAY <b>'+s.days_running+'</b>':'')+'</div>':'')
       +sparkSVG(s.spark,s.tint)
@@ -2913,7 +2915,7 @@ window.__liveTerminal=function(p){
   termLine('live feed connected · demo:false · exported '+liveEventTime(p.exported_at||p.generated_at||''));
   termLine('ledger loaded · '+BETS.length+' settled bets · profit_total '+fmtM(typeof p.profit_total==='number'?p.profit_total:0)+' · bankroll '+fmtM(typeof p.bankroll==='number'?p.bankroll:0));
   termLine('sealed picks today · '+((p.sealed_picks||[]).length)+' · open bets · '+((p.open_bets||[]).length));
-  termLine('events in feed · '+LIVE_EVENT_COUNT+' · strategy '+(s0.display_name||s0.name||'second-half goals')+' · rung '+((typeof s0.ladder_rung_state==='number'?s0.ladder_rung_state:s0.ladder_rung)||CUR_RUNG)+' of 6');
+  termLine('events in feed · '+LIVE_EVENT_COUNT+' · strategy '+(s0.display_name||s0.name||'second-half goals')+' · rung '+((typeof s0.ladder_rung_state==='number'?s0.ladder_rung_state:s0.ladder_rung)||CUR_RUNG));
   termLine('discord bridge OK · #signals listening · exporter pushing every 60s');
 };
 
@@ -3759,8 +3761,11 @@ function renderQueueUpgrade(p){
           chips.push('<span class="sys-chip">IN THE APP, NOT YET IN THE BOOKS <b>'+(p.balance_drift.amount>0?'+':'-')+'$'+Math.abs(p.balance_drift.amount).toFixed(2)+'</b></span>');
       }
       var _lrung=(p.strategies&&p.strategies[0]&&typeof p.strategies[0].ladder_rung_state==='number')?p.strategies[0].ladder_rung_state:ss.ladder_rung;
-      if(_lrung!==null&&_lrung!==undefined)
-        chips.push('<span class="sys-chip">LADDER <b>RUNG '+_lrung+'</b>'+((typeof planStakes!=='undefined'&&planStakes(activePlan(),planPot(activePlan()))[_lrung-1])?' \u00b7 stake $'+planStakes(activePlan(),planPot(activePlan()))[_lrung-1].toFixed(2)+' \u00b7 '+activePlan().label.toUpperCase():'')+'</span>');
+      if(_lrung!==null&&_lrung!==undefined){
+        var _lplan=activePlan();
+        var _lstake=(_lplan.key==='recovery9'&&typeof ss.live_next_stake==='number')?ss.live_next_stake:((typeof planStakes!=='undefined')?planStakes(_lplan,planPot(_lplan))[_lrung-1]:null);
+        chips.push('<span class="sys-chip">LADDER <b>RUNG '+_lrung+'</b>'+((_lstake!==null&&_lstake!==undefined)?' \u00b7 '+(_lplan.key==='recovery9'?'next stake $':'stake $')+_lstake.toFixed(2)+' \u00b7 '+_lplan.label.toUpperCase():'')+'</span>');
+      }
       chips.push('<span class="sys-chip ok">SELF-FIXES TODAY <b>'+(ss.heals_today===null||ss.heals_today===undefined?'\u2014':ss.heals_today)+'</b></span>');
       if(ss.services){
         Object.keys(SVC_LABEL).forEach(function(k){
