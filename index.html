@@ -1494,8 +1494,8 @@ var PLAN_A_STAKES=[6.19,7.28,15.84,34.48,49.49]; /* ADOPTED 2026-11-22 — Plan 
 var PLAN_PROFILES={
   conservative:{key:'conservative',label:'PLAN A',name:'CONSERVATIVE',n_pots:3,base:185.62,stakes:[6.19,7.28,15.84,34.48,49.49]},
   aggressive:{key:'aggressive',label:'PLAN B',name:'AGGRESSIVE',n_pots:2,base:278.43,stakes:[9.28,14.28,36.25,92.02,120.00]},
-  /* RECOVERY ladder (owner directive 2026-12-11): seven-rung whole-roll recovery ladder; the profile key stays 'recovery9' because the engine's books carry that name. The stakes below are only a first-paint fallback at the adoption balance -- whenever the feed carries system_status.ladder_stakes (the staking engine's own derived schedule), planStakes renders THAT, so the stairs always show the engine's live stakes. */
-  recovery9:{key:'recovery9',label:'RECOVERY 7',name:'AGGRESSIVE · 7-RUNG RECOVERY',n_pots:1,base:453.63,stakes:[1.63,2.60,6.60,16.75,42.53,107.96,274.05]}
+  /* RECOVERY ladder ($5 OPEN LADDER LAW, owner directive 2026-12-17): whole-roll recovery ladder -- $5.00 start, every later rung solved at fire time off the sequence's BOOKED losses at the taken price (stake = (booked losses + $0.50) / (price - 1)), no fixed rung count; the ladder climbs while the roll can fund the next rung in full. Supersedes the Dec-11 seven-rung law this panel's copy used to describe. The profile key stays 'recovery9' because the engine's books carry that name. The stakes below are only a first-paint fallback at the adoption balance -- whenever the feed carries system_status.ladder_stakes (the staking engine's own derived schedule), planStakes renders THAT, so the stairs always show the engine's live stakes. */
+  recovery9:{key:'recovery9',label:'RECOVERY',name:'$5 START · RECOVERY LADDER · AS MANY RUNGS AS THE ROLL FUNDS',n_pots:1,base:453.63,stakes:[5.00,8.46,21.48,54.52,138.41]}
 };
 function activePlan(){
   var ss=(typeof PAYLOAD!=='undefined'&&PAYLOAD&&PAYLOAD.system_status)?PAYLOAD.system_status:{};
@@ -2154,12 +2154,14 @@ tickClocks(); setInterval(tickClocks,1000);
 function renderLadder(){
   var el=document.getElementById('ladder'); if(!el) return;
   var plan=activePlan(), pot=planPot(plan), stakes=planStakes(plan,pot);
+  var ss=(typeof PAYLOAD!=='undefined'&&PAYLOAD&&PAYLOAD.system_status)?PAYLOAD.system_status:{};
+  var r200=(plan.key==='recovery9'&&typeof ss.ladder_rungs_200==='number')?ss.ladder_rungs_200:0;
   var other=PLAN_PROFILES[plan.key==='aggressive'?'conservative':'aggressive'];
   var sub=document.getElementById('ladderSub'); if(sub) sub.textContent=(plan.key==='recovery9') ? plan.name+' · WHOLE ROLL · NO SPLIT · NEVER EMOTIONAL' : plan.name+' · '+plan.n_pots+' POTS · NEVER EMOTIONAL';
   var lt=document.getElementById('ladderText');
   if(lt){
     if(plan.key==='recovery9'){
-      lt.innerHTML='The seven-rung recovery ladder \u2014 owner directive Dec 11: the <b style="color:var(--bone)">whole bankroll</b> is one ladder of <b style="color:var(--bone)"><span id="ladderBase">'+fmtM(pot)+'</span></b> \u2014 no pot split, nothing held back. Rung 1 is $1.63; every rung is sized so a win at the 1.65 floor recovers all prior losses in the sequence plus ~6 cents, and stakes re-derive off the live balance. A win resets to rung 1. A full blow-up \u2014 seven straight losses \u2014 costs <b style="color:var(--bone)"><span id="ladderCap"></span></b> and the ladder restarts at rung 1: known before the first bet is ever placed.';
+      lt.innerHTML='The $5 recovery ladder — owner directive Dec 17: the <b style="color:var(--bone)">whole bankroll</b> is one ladder of <b style="color:var(--bone)"><span id="ladderBase">'+fmtM(pot)+'</span></b> — no pot split, nothing held back. Every sequence opens at $5.00, and each rung after that is sized at the price actually taken to win back everything the sequence has lost, plus 50 cents. There is no fixed rung count — the ladder climbs until the roll can no longer fund the next rung in full, and a win restarts the sequence at $5. The stairs below are this ladder priced at the 1.65 floor on the current roll: <b style="color:var(--bone)">'+stakes.length+' rungs</b>, with <b style="color:var(--bone)"><span id="ladderCap"></span></b> at risk if every rung loses.'+(r200?' At higher prices the same roll funds more rungs — <b style="color:var(--bone)">'+r200+' at 2.00</b>.':'');
     } else if(plan.key==='aggressive'){
       lt.innerHTML='The aggressive ladder — Plan B: the roll splits into <b style="color:var(--bone)">2 pots of <span id="ladderBase">'+fmtM(pot)+'</span></b> — one pot in play, one held untouched in reserve. Stakes are sized to fully recover at the 1.65 floor through rung 4, re-base off the active pot as it grows, and a win resets to rung 1. A full bust — five straight losses — costs <b style="color:var(--bone)"><span id="ladderCap"></span></b> and stops everything: known before the first bet is ever placed.';
     } else {
@@ -2180,7 +2182,9 @@ function renderLadder(){
   stakes.forEach(function(stake,idx){
     var n=idx+1; cum=Math.round((cum+stake)*100)/100;
     var cls = n===CUR_RUNG?'rung now':(n<CUR_RUNG?'rung done':'rung');
-    html+='<div class="'+cls+'"><span class="trail"></span><span class="rn">RUNG '+n+'</span><span class="rs">'+fmtM(stake)+'</span><span class="rm">' +(plan.key==='recovery9'?'WHOLE ROLL · '+plan.label:'POT 1 · '+plan.label)+'<br/>CUM. EXPOSURE '+fmtM(cum)+'</span></div>';
+    var rm=(plan.key==='recovery9'?'WHOLE ROLL · '+plan.label:'POT 1 · '+plan.label)+'<br/>CUM. EXPOSURE '+fmtM(cum);
+    if(plan.key==='recovery9'&&n===CUR_RUNG&&typeof ss.live_next_stake==='number') rm+='<br/>NEXT BET · LIVE '+fmtM(ss.live_next_stake)+' AT THE 1.65 FLOOR'+(typeof ss.seq_losses==='number'?' · BOOKED LOSSES '+fmtM(ss.seq_losses):'');
+    html+='<div class="'+cls+'"><span class="trail"></span><span class="rn">RUNG '+n+'</span><span class="rs">'+fmtM(stake)+'</span><span class="rm">'+rm+'</span></div>';
   });
   el.innerHTML=html;
   var lb=document.getElementById('ladderBase'); if(lb) lb.textContent=fmtM(pot);
