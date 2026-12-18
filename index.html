@@ -1339,7 +1339,7 @@ b.addEventListener('pointerdown',skip);window.addEventListener('keydown',skip);}
         <div class="sr-head"><span>DI Quantum Core — executed &amp; settled</span><b id="splitExecLabel">—</b></div>
         <div class="split-bar"><i id="splitExec" style="width:0;background:linear-gradient(90deg,#8a6d1f,var(--gold))"></i></div>
       </div>
-      <p style="font-size:12.5px;color:var(--dim);line-height:1.6;margin:4px 0 0;position:relative;z-index:2">Layer one finds the games. Layer two filters them through the live gate — prices are watched from 57’, but the strike lands only inside 70–75’, on one line only (Over T+0.5, one more goal) at odds of 1.65 or above — and only fires when every condition holds. The gap between the two layers is the discipline.</p>
+      <p style="font-size:12.5px;color:var(--dim);line-height:1.6;margin:4px 0 0;position:relative;z-index:2">Layer one finds the games. Layer two filters them through the live gate — prices are watched from 57’, but the strike lands only inside <span class="fband">70–72’</span>, on one line only (Over T+0.5, one more goal) at odds of 1.65 or above — and only fires when every condition holds. The gap between the two layers is the discipline.</p>
     </section>
   </div>
   <div class="grid2">
@@ -1395,7 +1395,7 @@ b.addEventListener('pointerdown',skip);window.addEventListener('keydown',skip);}
 <section class="panel">
     <div class="panel-head"><h2>GATE <em>RECEIPTS</em> &mdash; WHY A BET FIRES</h2><span class="sub">FIVE CHECKS &middot; ALL MUST PASS &middot; ANY FAILURE = SKIP, POSTED WITH ITS REASON</span></div>
     <div class="gate" style="position:relative;z-index:2"><ul>
-      <li><span class="pass">CHECK</span><span><b>Clock in window</b> &mdash; prices are watched from 57&prime;, but the bet fires only inside 70&ndash;75&prime;. Earlier is too soon; later is chasing.</span></li>
+      <li><span class="pass">CHECK</span><span><b>Clock in window</b> &mdash; prices are watched from 57&prime;, but the bet fires only inside <span class="fband">70&ndash;72&prime;</span>. Earlier is too soon; later is chasing.</span></li>
       <li><span class="pass">CHECK</span><span><b>One bet, next goal only</b> &mdash; exactly ONE bet per signal, on the NEXT second-half goal. Nothing else is chased.</span></li>
       <li><span class="pass">CHECK</span><span><b>One line only</b> &mdash; Over T+0.5 relative to the live score &mdash; the only line ever taken. One more goal cashes it in full; there is no second line, no ranking and no substitute.</span></li>
       <li><span class="pass">CHECK</span><span><b>Odds floor</b> &mdash; the live line must price at or above 1.65. Below the floor, the edge is gone and so are we.</span></li>
@@ -1407,7 +1407,7 @@ b.addEventListener('pointerdown',skip);window.addEventListener('keydown',skip);}
   <div class="method">
     <div class="step"><div class="num">01 · SIGNAL</div><h3>Alpha GOAL scans</h3><p>Imran's signal engine watches world football and fires only on its highest-conviction second-half goal setups.</p><div class="arr">➜</div></div>
     <div class="step"><div class="num">02 · PERCEIVE</div><h3>The neural core reads the phone</h3><p>An on-device neural core reads the live betting app through its accessibility tree — no cloud, no OCR guesswork — and reports exactly what's on screen as structured data.</p><div class="arr">➜</div></div>
-    <div class="step"><img loading="lazy" decoding="async" src="img/art-1.jpg" alt="Baby dragon, the executor" /><div class="num">03 · EXECUTE</div><h3>The baby dragon strikes</h3><p>ONE bet only, on the NEXT second-half goal. One line only: Over T+0.5 relative to the live score (at 1–2 that’s Over 3.5) — one more goal wins it in full, and no other line is ever taken. Prices are tracked from 57’, and the strike lands inside 70–75’ at or above the 1.65 floor. The phone places the bet at the ladder’s current rung, human-paced, gate-checked, abort-on-ambiguity.</p><div class="arr">➜</div></div>
+    <div class="step"><img loading="lazy" decoding="async" src="img/art-1.jpg" alt="Baby dragon, the executor" /><div class="num">03 · EXECUTE</div><h3>The baby dragon strikes</h3><p>ONE bet only, on the NEXT second-half goal. One line only: Over T+0.5 relative to the live score (at 1–2 that’s Over 3.5) — one more goal wins it in full, and no other line is ever taken. Prices are tracked from 57’, and the strike lands inside <span class="fband">70–72’</span> at or above the 1.65 floor. The phone places the bet at the ladder’s current rung, human-paced, gate-checked, abort-on-ambiguity.</p><div class="arr">➜</div></div>
     <div class="step"><img loading="lazy" decoding="async" src="img/art-2.jpg" alt="Adult dragon, the ledger keeper" /><div class="num">04 · REMEMBER</div><h3>The ledger forgets nothing</h3><p>Every signal, decision, placement and settlement is written to a permanent ledger. Wins reset the ladder. Losses climb it. The record on this page is that ledger, shown plain.</p></div>
   </div>
 </section>
@@ -1514,6 +1514,23 @@ function planStakes(plan,pot){
   var f=pot/plan.base; return plan.stakes.map(function(s){ return Math.round(s*f*100)/100; });
 }
 var CUR_RUNG=1;
+/* FIRE BAND (2026-12-18): every law-stating band string on the page
+   derives from system_status.fire_band -- the exporter's read of
+   signals.TRIAL_FIRE_BAND, the constant the gate itself enforces.
+   The [70,72] below is only the first-paint fallback (the live law
+   at build time); the first payload overwrites it via fbApply, so
+   the copy can never again sit stale the way the hardcoded 70-75'
+   text did after the Dec-17 window cut. */
+var FIRE_BAND=[70,72];
+function fbStr(){ return FIRE_BAND[0]+'–'+FIRE_BAND[1]+'′'; }
+function stratMarketStr(){ return 'Next 2H goal · ONE bet only · fires '+fbStr()+' · odds at or above 1.65 · one line only — Over 0.5'; }
+function fbApply(p){
+  var ss=(p&&p.system_status)||{};
+  var b=ss.fire_band;
+  if(Array.isArray(b)&&b.length===2&&typeof b[0]==='number'&&typeof b[1]==='number') FIRE_BAND=[b[0],b[1]];
+  document.querySelectorAll('.fband').forEach(function(el){ el.textContent=fbStr(); });
+  if(typeof STRATS!=='undefined'&&STRATS[0]&&STRATS[0].id==='2h') STRATS[0].market=stratMarketStr();
+}
 function dailyMap(){ var m={}; BETS.forEach(function(b){ m[b.d]=(m[b.d]||0)+b.pnl; }); return m; }
 function sequences(){ var seqs=[],cur=[]; BETS.forEach(function(b){ cur.push(b); if(b.res==='W'){ seqs.push(cur); cur=[]; } }); if(cur.length) seqs.push(cur); return seqs; }
 function fmtM(v){ return (v<0?'-$':'$')+Math.abs(v).toFixed(2); }
@@ -2068,6 +2085,7 @@ function applyPayload(p){
   if(typeof p.profit_total!=='number') p.profit_total=TOTAL_PNL;
   p.win_streak=STREAK; p.loss_streak=LOSS_STREAK; p.current_rung=CUR_RUNG;
   PAYLOAD=p;
+  try{ fbApply(p); }catch(e){}
   LIVE_EVENT_COUNT=Array.isArray(p.events)? p.events.length : 0;
   LIVE_UPTIME_BASE=(p.telemetry&&typeof p.telemetry.uptime_s==='number')? p.telemetry.uptime_s : null;
   LIVE_FETCHED_AT=Date.now();
@@ -2539,7 +2557,7 @@ function betCardHTML(b){
     +'<div><div class="dk">Final score</div><div class="dv">'+(scoreTxt||'—')+'</div></div>'
     +'<div><div class="dk">Placed</div><div class="dv">'+(b.min||'—')+'\' · 2nd half</div></div></div>'
     +'<div class="gate"><h4>Gate receipts — why this bet fired</h4><ul>'
-    +'<li><span class="pass">PASS</span><span>Clock in window — placed at <b>'+(b.min||'—')+'\'</b> (63–75\')</span></li>'
+    +'<li><span class="pass">PASS</span><span>Clock in window — placed at <b>'+(b.min||'—')+'\'</b> ('+fbStr()+')</span></li>'
     +'<li><span class="pass">PASS</span><span>Qualifying line offered — <b>'+esc(line)+'</b> available</span></li>'
     +'<li><span class="pass">PASS</span><span>Odds band — <b>'+(+b.odds||0).toFixed(2)+'</b> · at or above the 1.65 floor</span></li>'
     +'<li><span class="pass">PASS</span><span>One-goal outcome — line ranked by what one goal does: full cash preferred over half-cash · push lines never taken</span></li>'
@@ -2800,7 +2818,7 @@ window.renderGameHistory=renderGameHistory;
 
 /* ================= STRATEGIES ================= */
 var STRATS=[
- {id:'2h',name:'Second-Half Goals',market:'Next 2H goal · ONE bet only · fires 70–75\' · odds at or above 1.65 · one line only — Over 0.5',min_odds:1.65,max_odds:2.50,line_rule:'one-goal-outcome',status:'LIVE',bcls:'live',alloc:GROSS_BANKROLL,pnl:TOTAL_PNL,wr:WR,count:BETS.length,rung:CUR_RUNG,wins:WINS,losses:BETS.filter(function(b){return b.res==='L'}).length,voids:BETS.filter(function(b){return b.res==='V'}).length,tint:'#39ff6a',spark:equity},
+ {id:'2h',name:'Second-Half Goals',market:stratMarketStr(),min_odds:1.65,max_odds:2.50,line_rule:'one-goal-outcome',status:'LIVE',bcls:'live',alloc:GROSS_BANKROLL,pnl:TOTAL_PNL,wr:WR,count:BETS.length,rung:CUR_RUNG,wins:WINS,losses:BETS.filter(function(b){return b.res==='L'}).length,voids:BETS.filter(function(b){return b.res==='V'}).length,tint:'#39ff6a',spark:equity},
  {id:'o25',name:'Over 2.5 Correlation',market:'Pregame Over 2.5 · Imran strategy #2',status:'IN DEV',bcls:'dev',alloc:0,pnl:0,wr:null,count:0,rung:null,tint:'#b6ff3d',spark:null,note:'Execution path in development — slots in as its own bankroll slice when it ships.'},
  {id:'kx',name:'Kalshi Cross-Reference',market:'Prediction markets · signal validation & best-price routing',status:'LOCKED',bcls:'lock',alloc:0,pnl:0,wr:null,count:0,rung:null,tint:'#2affd5',spark:null,note:'Panel wired below — activates when Kalshi routing is enabled.'}
 ];
@@ -5337,8 +5355,13 @@ window.applyNextWindow=applyNextWindow;
    goal an object with a match `minute` (and optionally `score_after`,
    `team`/`scorer`, or a wall-clock `t`). Goals inside the betting
    window are marked IN OUR WINDOW — by match minute against the
-   strategy's 63-75' window, or by wall time against the journey
-   kickoff +73m/+93m when the goal carries a timestamp. Today's
+   firing band the payload itself carries (system_status.fire_band:
+   the gate's own TRIAL_FIRE_BAND, published by the exporter), or
+   by wall time against the journey kickoff +(band lo + 10)m /
+   +(band hi + 18)m when the goal carries a timestamp — this
+   block's long-standing edge offsets, re-based on the live band
+   (at 70-72 the close offset lands on the gate's own kickoff+90
+   fallback). Today's
    payload carries NO goal arrays (journeys hold prose steps only),
    so no box renders until the exporter supplies the data — nothing
    is parsed out of prose and nothing is invented. */
@@ -5358,9 +5381,11 @@ window.applyNextWindow=applyNextWindow;
     return map;
   }
   function inWindow(g,ko){
-    if(typeof g.minute==='number') return g.minute>=63&&g.minute<=75;
+    var B=(window.PAYLOAD&&window.PAYLOAD.system_status&&window.PAYLOAD.system_status.fire_band)||(typeof FIRE_BAND!=='undefined'?FIRE_BAND:null);
+    if(!B) return false;
+    if(typeof g.minute==='number') return g.minute>=B[0]&&g.minute<=B[1];
     var t=g.t?Date.parse(g.t):(g.ts?Date.parse(g.ts):null);
-    if(t!==null&&ko!==null&&!isNaN(t)) return t>=ko+73*60000&&t<ko+93*60000;
+    if(t!==null&&ko!==null&&!isNaN(t)) return t>=ko+(B[0]+10)*60000&&t<ko+(B[1]+18)*60000;
     return false;
   }
   function boxHtml(entry){
